@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101e25">
+  <meta name="description" content="Một góc yên tĩnh cho cuối ngày. Phối 12 âm thanh thư giãn, lưu bản phối và hẹn giờ ngủ cùng Đêm êm.">
+  <title>Đêm êm — Một chút bình yên trước giấc ngủ</title>
+  <link rel="stylesheet" href="style.css"><script src="app.js" defer></script><script src="language.js" defer></script>
+</head>
+<body>
+  <header><a class="brand" href="./" aria-label="Đêm êm, trang chủ"><span class="moon" aria-hidden="true"></span>đêm êm<span class="brand-dot">.</span></a><button id="dim" class="quiet">Giảm ánh sáng</button></header>
+  <main>
+    <section class="intro" aria-labelledby="heading">
+      <h1 id="heading">Để ngày dài<br>khép lại <em>êm hơn.</em></h1>
+      <p>Một chút mưa. Một làn gió.<br>Phối khoảng bình yên của riêng bạn.</p>
+      <div class="night-art" aria-hidden="true"><div class="orb"></div><div class="horizon h1"></div><div class="horizon h2"></div><div class="horizon h3"></div></div>
+      <div class="timer-panel"><label for="timer">Hẹn giờ ngủ</label><select id="timer"><option value="0">Không giới hạn</option><option value="15">15 phút</option><option value="30" selected>30 phút</option><option value="45">45 phút</option><option value="60">60 phút</option><option value="90">90 phút</option><option value="120">120 phút</option></select><p>Âm thanh nhỏ dần trong 30 giây cuối.</p></div>
+    </section>
+    <section class="studio" aria-labelledby="sounds-title">
+      <div class="section-head"><h2 id="sounds-title">Không gian của bạn</h2><span id="count">1 âm được chọn</span></div>
+      <div class="presets" aria-label="Bản phối sẵn"><button data-preset="rain">Đêm mưa</button><button data-preset="coast">Bên bờ biển</button><button data-preset="forest">Giữa rừng</button><button data-preset="warm">Góc ấm</button></div>
+      <div class="filters" role="group" aria-label="Lọc âm thanh"><button data-filter="all" aria-pressed="true">Tất cả <span>12</span></button><button data-filter="nature" aria-pressed="false">Thiên nhiên</button><button data-filter="noise" aria-pressed="false">Âm nền</button><button data-filter="calm" aria-pressed="false">Tĩnh tâm</button></div>
+      <div id="sounds" class="sound-grid"></div>
+      <div class="mix-actions"><button id="save" class="quiet">Lưu bản phối</button><button id="restore" class="quiet">Mở bản đã lưu</button><button id="reset" class="quiet">Bỏ chọn tất cả</button></div>
+      <details><summary>Thêm âm thanh của bạn</summary><p>Mở bản thu ASMR hoặc nhạc từ thiết bị. File được phát lặp và chỉ ở trên máy của bạn.</p><input type="file" id="upload" accept="audio/*"><div id="custom" hidden><span id="filename"></span><label>Âm lượng file <input id="custom-volume" type="range" min="0" max="100" value="50"></label><button id="remove-file" class="quiet">Gỡ file</button></div></details>
+      <p class="sound-note">12 âm thanh tổng hợp trong trình duyệt. Hãy bắt đầu với âm lượng nhỏ.</p>
+      <p id="notice" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="player"><div class="playing"><span id="indicator" aria-hidden="true"></span><div><strong id="play-title">Sẵn sàng thả lỏng</strong><span id="play-subtitle">Mưa nhẹ · 30 phút</span></div></div><button id="play" class="play-button">Phát âm thanh</button><div class="master"><label for="master">Âm lượng chung <output id="master-value">40%</output></label><input id="master" type="range" min="0" max="100" value="40"></div><div class="remaining"><span>Còn lại</span><output id="remaining">30:00</output></div></footer>
+  <button id="undim" hidden>Trở về bộ trộn</button>
+</body>
+</html>
+

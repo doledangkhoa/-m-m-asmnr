@@ -1,96 +1,76 @@
-# Đêm êm — Sleep Sound Mixer
+# Đêm êm
 
-Đêm êm is a lightweight ambient sound mixer for winding down before sleep. Blend nature-inspired sounds and background noise, adjust each layer independently, and let a sleep timer fade the mix out gently.
+[Open the sleep sound mixer](https://doledangkhoa.github.io/-m-m-asmnr/)
 
-The interface supports **English and Vietnamese** and adapts to desktop and mobile screens. The application runs entirely in the browser using HTML, CSS, JavaScript, and the Web Audio API.
+Đêm êm is a quiet corner for the end of the day. Layer rain on a window with the hum of a train, turn down the train until it sits behind the rain, then save the mix for tomorrow. The interface is available in **Vietnamese and English**.
 
-## Features
+## Start listening
 
-- **12 synthesized sounds** with independent volume controls and a shared master volume.
-- **Four presets** — Rainy night, By the sea, Forest retreat, and Cozy corner.
-- **Sleep timer** — 15, 30, 45, 60, 90, or 120 minutes, plus unlimited playback. Audio fades out during the final 30 seconds.
-- **Pause and resume** with the remaining listening time preserved.
-- **Save and load a mix** on the current device.
-- **Personal audio** — open an audio file from your device, loop it, and blend it with the built-in sounds.
-- **Language switch** with the selected language remembered locally.
-- **Dim mode** for a quieter screen at night. Use the return button or Escape to leave dim mode.
+1. Pick one of eight presets or search for a sound in either language. Vietnamese search also works without diacritics.
+2. Adjust each slider and start with a low master volume. Tap a sound to mute it and tap again to restore its last level. **Selected** shows just the active library sounds.
+3. Choose 15, 30, 45, 60, 90 or 120 minutes, or **No limit**. Press **Play sounds**. Pausing keeps the remaining time.
+4. Use **Save mix** to name a combination. Open **Saved** to load or delete it. You can undo the last deletion until you reload the page.
+
+**Sleep mode** fades in for eight seconds, dims the page after ten seconds and fades out over the last two minutes. In standard mode the fade lasts 30 seconds. With no time limit, playback continues until you pause it. Use **Back to mixer** or Escape to leave the dimmed view.
 
 ## Sound library
 
-| Category | Sounds |
-| --- | --- |
-| Nature | Gentle rain, Ocean waves, Wind in trees, Flowing stream, Crackling fire, Forest birds, Night insects |
-| Background | Brown noise, Pink noise, White noise, Steady fan |
-| Calm | Singing bowl |
+The mixer has **56 sounds**. The 44 recordings load as you use them. The browser generates the other 12 sounds on the device.
 
-Built-in sounds are generated locally through synthesis. Nature sounds are approximations, and the pink and brown noise textures use simplified filters. You can add your own ASMR recordings through the local audio control.
+| Category | Count | Examples |
+| --- | ---: | --- |
+| Weather | 10 | Gentle rain, tin roof rain, distant thunder, snowfall |
+| Nature | 11 | Ocean waves, bamboo grove, crackling fire, night insects |
+| ASMR | 8 | Turning pages, fingernail taps, brushing hair, pencil writing, whispers |
+| Places | 7 | Library, coffee shop, Japanese train, airplane cabin |
+| Home | 8 | Mechanical keys, wind chimes, vinyl crackle, making tea |
+| Noise | 4 | Brown, pink and white noise, fan |
+| Music | 8 | Piano, guitar, music box, meditation, singing bowl, harp, flute, drone |
 
-## Getting started
+See [recording credits](AUDIO.md) for the original Freesound links, creators and CC0 dedication. Playback blends the edges of each built-in loop. Instrumental sounds use synthesized tones and vary between sessions.
 
-1. Open the website in a modern browser.
-2. Choose a preset or select individual sounds.
-3. Adjust the individual sliders and master volume.
-4. Choose a sleep timer and press **Play sounds**.
-5. Use **Save mix** to keep your settings on this device and **Load saved mix** to restore them.
+## Personal audio and privacy
 
-Playback begins after you press Play. Start at a comfortable, low volume. A saved mix includes the built-in sound levels, master volume, and timer choice. Personal audio files must be opened again after reloading the page.
+Open **Add your own audio → Choose audio file** to loop a local file alongside the mix. The button follows the site's language. The system file dialog follows your device settings. MP3 and WAV are good starting points.
 
-## Run locally
+Personal audio stays on the device. Reopen it after reloading the page. Saved mixes contain library levels, master volume, timer and Sleep mode settings. Earlier saved mixes appear under **Saved**. Settings use local storage in the current browser. Clearing site data removes the settings and downloaded audio.
 
-Clone the repository and open `index.html` in your browser.
+The app has no accounts or analytics. It serves its own fonts under the SIL Open Font License. See the [DM Sans license](fonts/dm-sans-LICENSE.txt) and [Playfair Display license](fonts/playfair-display-LICENSE.txt).
+
+## Offline listening and installation
+
+Open **Offline listening and installation** below the timer while online. The service worker stores the app files and recordings as they play. Select **Download library** to cache the entire collection, about 26 MB. Wait for the confirmation that all 56 sounds are available before disconnecting. A retry skips clips already cached.
+
+Use the install button when available or choose **Add to Home Screen** in the browser menu. In Safari on iPhone, open the Share menu. Offline access requires HTTPS or localhost and available browser storage.
+
+## Playback on phones
+
+The mixer requests a playback audio session where supported and exposes play, pause and stop through the Media Session API. The timer schedules its fade on the audio clock and checks the remaining time when you return. A browser or phone can still suspend playback when you switch apps or lock the screen. Test a short session on your own device before relying on background playback.
+
+## Local development
+
+The project uses static HTML, CSS and JavaScript. No build step or package installation is needed. Serve it over HTTP so recordings and service workers can load.
 
 ```sh
-git clone https://github.com/doledangkhoa/-m-m-asmnr.git
-cd -- -m-m-asmnr
-```
-
-You can also serve the project using Python, if installed.
-
-```sh
+git clone https://github.com/doledangkhoa/-m-m-asmnr.git dem-em
+cd dem-em
 python -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`. There is no build step or dependency installation.
-
-## Publish with GitHub Pages
-
-1. Open the repository's **Settings → Pages**.
-2. Under **Build and deployment**, select **Deploy from a branch**.
-3. Select the **main** branch and **/(root)** folder, then save.
-4. Wait for GitHub's Pages deployment to finish.
-
-The expected address after deployment is `https://doledangkhoa.github.io/-m-m-asmnr/`. GitHub Pages must be enabled before this address becomes available.
-
-## Project structure
-
-| File | Purpose |
-| --- | --- |
-| `index.html` | Main page and accessible controls |
-| `style.css` | Dark theme, responsive layout, and dim mode |
-| `app.js` | Audio synthesis, mixing, presets, timer, saved settings, and local audio playback |
-| `language.js` | English and Vietnamese interface translations and language preference |
-| `.nojekyll` | Serves the project as plain static files on GitHub Pages |
-| `README.md` | Project overview, usage, and deployment instructions |
-
-## Privacy and storage
-
-Sound generation and mixing happen on your device. Personal audio files are opened through local object URLs and are not uploaded to a server. Saved mix settings and the language preference use your browser's `localStorage`. Clearing site data removes these preferences.
-
-Google Fonts supplies the interface fonts over the network. System fallback fonts are used when those fonts are unavailable. The application includes no analytics or account system.
-
-## Browser behavior and limitations
-
-Use a current browser with Web Audio API support, such as Chrome, Edge, Firefox, or Safari. Browsers require a user gesture to start audio.
-
-The timer follows the audio context's clock. Pausing playback pauses the timer. A mobile operating system may suspend browser audio when the screen locks or the browser moves into the background, so check playback on your device before relying on an overnight session. Local audio format support also depends on the browser; MP3 and WAV are good starting points.
-
-## Development checks
-
-JavaScript syntax can be checked with Node.js.
+Open [localhost](http://localhost:8000/) and run the regression checks with Node.js.
 
 ```sh
-node --check app.js
-node --check language.js
+node --test tests/mixer.test.mjs
 ```
 
-When changing the application, also check playback, pause/resume, preset changes, saved mix restoration, language switching, local audio loading, and the layout on narrow screens.
+| Files | Responsibility |
+| --- | --- |
+| `index.html`, `style.css`, `scene.js` | Responsive mixer, night landscape and reduced motion |
+| `app.js`, `language.js` | Playback controls, saved mixes, timer, personal file picker and translations |
+| `catalog.js`, `audio/` | Sound IDs, presets, bilingual names and recordings |
+| `audio.js`, `synth.js` | Web Audio signal chain, envelopes, synthesis and seamless loops |
+| `manifest.webmanifest`, `offline.js`, `sw.js` | Installation, cache status and offline delivery |
+
+## Deployment
+
+GitHub Pages serves the root of the `main` branch. All asset paths are relative so the site works under the repository subdirectory. When an app file changes, update the shell cache name in `sw.js`. Change the recording cache name in both `sw.js` and `offline.js` if you replace previously cached MP3s.

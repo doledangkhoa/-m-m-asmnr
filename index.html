@@ -7,12 +7,16 @@
   <meta name="description" content="Phối 56 âm thanh ASMR, thiên nhiên và nhạc nhẹ. Lưu bản phối yêu thích và hẹn giờ ngủ cùng Đêm êm.">
   <title>Đêm êm — Một chút bình yên trước giấc ngủ</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <script defer src="catalog.js"></script>
   <script defer src="synth.js"></script>
   <script defer src="audio.js"></script>
   <script defer src="language.js"></script>
   <script defer src="app.js"></script>
   <script defer src="scene.js"></script>
+  <script defer src="offline.js"></script>
 </head>
 <body>
   <header>
@@ -34,6 +38,13 @@
         <label class="sleep"><span data-text="sleep"></span><input id="sleep" type="checkbox" role="switch" aria-describedby="timer-help"></label>
         <p id="timer-help"></p>
       </div>
+      <details id="offline">
+        <summary data-text="offline"></summary>
+        <p id="offline-info" role="status"></p>
+        <button class="action" id="download" disabled></button>
+        <button class="quiet" id="install" data-text="install" hidden></button>
+        <p data-text="installTip" id="install-tip"></p>
+      </details>
     </section>
     <section class="studio" aria-labelledby="sounds-title">
       <div class="section-head">

@@ -1,0 +1,46 @@
+'use strict';
+
+// Cache names include the project path. Other Pages sites can share this origin.
+const prefix = 'dem-em:' + self.registration.scope;
+const shell = prefix + 'shell-lake';
+const recordings = prefix + 'recordings';
+const files = [
+  './', 'index.html', 'style.css', 'app.js', 'catalog.js', 'language.js', 'audio.js',
+  'scene.js', 'synth.js', 'offline.js', 'manifest.webmanifest', 'icon.svg',
+  'icon-192.png', 'icon-512.png',
+  ...['latin','latin-ext'].map(s => 'fonts/dm-sans-' + s + '-wght-normal.woff2'),
+  ...['latin','latin-ext','vietnamese'].flatMap(s => ['normal','italic'].map(
+    style => 'fonts/playfair-display-' + s + '-wght-' + style + '.woff2'))
+];
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(shell);
+    await cache.addAll(files.map(file => new Request(new URL(file,self.registration.scope), {cache:'reload'})));
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith(prefix + 'shell-') && k !== shell).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope) || request.headers.has('range')) return;
+  const path = request.url.slice(self.registration.scope.length).split('?')[0] || './';
+  const clip = /^audio\/[a-z]+\.mp3$/.test(path);
+  if (!clip && !files.includes(path)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(clip ? recordings : shell);
+    const hit = await cache.match(request, {ignoreSearch:true});
+    if (hit) return hit;
+    const result = await fetch(request);
+    if (result.ok) {
+      try { await cache.put(request, result.clone()); } catch { /* Playback still works if storage is full. */ }
+    }
+    return result;
+  })());
+});

@@ -1,80 +1,100 @@
 'use strict';
-// Keep original UI strings so switching languages never rewrites application data.
-const translations = [
- ['Đêm êm — Một chút bình yên trước giấc ngủ','Đêm êm — A peaceful moment before sleep'],
- ['Đêm êm, trang chủ','Đêm êm, home'],['Giảm ánh sáng','Dim the lights'],
- ['Để ngày dài','Let the day'],['khép lại ','come to a '],['êm hơn.','gentle close.'],
- ['Một chút mưa. Một làn gió.','A little rain. A gentle breeze.'],
- ['Phối khoảng bình yên của riêng bạn.','Create your own peaceful soundscape.'],
- ['Hẹn giờ ngủ','Sleep timer'],['Không giới hạn','No limit'],[' phút',' minutes'],
- ['Âm thanh nhỏ dần trong 30 giây cuối.','Sound fades out during the last 30 seconds.'],
- ['Không gian của bạn','Your soundscape'],[' âm được chọn',' sounds selected'],
- ['Bản phối sẵn','Sound presets'],['Đêm mưa','Rainy night'],['Bên bờ biển','By the sea'],['Giữa rừng','Forest retreat'],['Góc ấm','Cozy corner'],
- ['Lọc âm thanh','Filter sounds'],['Tất cả','All'],['Thiên nhiên','Nature'],['Âm nền','Background'],['Tĩnh tâm','Calm'],
- ['Mưa nhẹ','Gentle rain'],['Sóng biển','Ocean waves'],['Gió qua cây','Wind in trees'],['Suối chảy','Flowing stream'],
- ['Lửa tí tách','Crackling fire'],['Chim rừng','Forest birds'],['Đêm côn trùng','Night insects'],['Nhiễu nâu','Brown noise'],['Nhiễu hồng','Pink noise'],['Nhiễu trắng','White noise'],['Quạt đều','Steady fan'],['Chuông ngân','Singing bowl'],
- ['Âm lượng chung','Master volume'],['Âm lượng file','File volume'],['Âm lượng ','Volume '],
- ['Lưu bản phối','Save mix'],['Mở bản đã lưu','Load saved mix'],['Bỏ chọn tất cả','Clear all'],
- ['Thêm âm thanh của bạn','Add your own audio'],
- ['Mở bản thu ASMR hoặc nhạc từ thiết bị. File được phát lặp và chỉ ở trên máy của bạn.','Open an ASMR recording or music from your device. It loops locally and stays on your device.'],
- ['Gỡ file','Remove file'],['12 âm thanh tổng hợp trong trình duyệt. Hãy bắt đầu với âm lượng nhỏ.','12 sounds synthesized in your browser. Start at a low volume.'],
- ['Sẵn sàng thả lỏng','Ready to unwind'],['Cứ thả lỏng thôi…','Let yourself unwind…'],['Phát âm thanh','Play sounds'],['Tạm dừng','Pause'],['Còn lại','Time left'],['Trở về bộ trộn','Back to the mixer'],
- ['Âm thanh của bạn','Your audio'],['Chọn một âm thanh để bắt đầu','Choose a sound to get started'],[' âm',' sounds'],
- ['Chọn ít nhất một âm thanh hoặc mở file của bạn.','Choose at least one sound or open your own audio file.'],
- ['Không thể phát âm thanh. Hãy thử lại bằng Chrome, Edge hoặc Safari mới.','Unable to play audio. Try again with a recent version of Chrome, Edge, or Safari.'],
- ['Âm thanh đang bị trình duyệt tạm ngưng. Nhấn Tạm dừng rồi Phát để tiếp tục.','Your browser suspended audio. Press Pause, then Play to continue.'],
- ['Đã hết giờ. Chúc bạn ngủ ngon.','The timer has ended. Sleep well.'],['Đã chọn bản phối ','Selected mix: '],
- ['Đã bỏ chọn tất cả âm thanh.','All sounds cleared.'],['Đã lưu bản phối trên thiết bị này. File riêng cần được mở lại.','Mix saved on this device. Reopen your own audio file when needed.'],
- ['Trình duyệt không cho phép lưu. Bạn vẫn có thể nghe bình thường.','Your browser does not allow saving. You can still listen.'],['Đã mở bản phối đã lưu.','Saved mix loaded.'],
- ['Không đọc được file này. Hãy thử file MP3 hoặc WAV.','This file cannot be read. Try an MP3 or WAV file.'],['Đã mở file trên thiết bị của bạn.','Audio file opened on your device.'],['Không thể mở file. Hãy thử file MP3 hoặc WAV.','Unable to open the file. Try an MP3 or WAV file.']
-].sort((a,b)=>b[0].length-a[0].length);
-let language = 'vi';
-try { language = localStorage.getItem('dem-em-language') === 'en' ? 'en' : 'vi'; } catch {}
-const originals = new WeakMap();
-const attributes = new WeakMap();
-const languageButton = document.createElement('button');
-languageButton.id = 'language';
-languageButton.className = 'quiet';
-document.querySelector('header').insertBefore(languageButton, document.getElementById('dim'));
-function translate(value) {
-  if (language === 'vi') return value;
-  // Exact strings win before phrases, preventing partial translations of messages.
-  const exact = translations.find(([source]) => source === value.trim());
-  if (exact) return value.replace(exact[0],exact[1]);
-  let result = value;
-  for (const [source,target] of translations) result = result.split(source).join(target);
-  return result;
-}
-function renderLanguage() {
-  observer.disconnect();
-  document.documentElement.lang = language;
-  languageButton.textContent = language === 'vi' ? 'English' : 'Tiếng Việt';
-  languageButton.setAttribute('aria-label',language === 'vi' ? 'Switch to English' : 'Chuyển sang tiếng Việt');
-  const walker = document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) {
-    const node = walker.currentNode;
-    if (node.parentElement.closest('script,style,#language,#filename,output')) continue;
-    const stored = originals.get(node);
-    const original = stored && node.nodeValue === stored.rendered ? stored.original : node.nodeValue;
-    const rendered = translate(original);
-    originals.set(node,{original,rendered});
-    if (node.nodeValue !== rendered) node.nodeValue = rendered;
-  }
-  for (const element of document.querySelectorAll('[aria-label]')) {
-    if (element === languageButton) continue;
-    const current = element.getAttribute('aria-label');
-    const stored = attributes.get(element);
-    const original = stored && stored.rendered === current ? stored.original : current;
-    const rendered = translate(original);
-    attributes.set(element,{original,rendered});
-    element.setAttribute('aria-label',rendered);
-  }
-  observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label']});
-}
-const observer = new MutationObserver(renderLanguage);
-languageButton.onclick = () => {
-  language = language === 'vi' ? 'en' : 'vi';
-  try { localStorage.setItem('dem-em-language',language); } catch {}
-  renderLanguage();
+
+const languages = ['vi', 'en'];
+let lang = 'vi';
+try {
+  const previous = localStorage.getItem('dem-em-language');
+  if (languages.includes(previous)) lang = previous;
+} catch {}
+
+const labels = {
+  offline: ['Nghe ngoại tuyến và cài đặt','Offline listening and installation'],
+  install: ['Cài Đêm êm','Install Đêm êm'],
+  installTip: ['Để cài đặt, mở menu trình duyệt và chọn thêm vào màn hình chính. Trên iPhone, dùng nút Chia sẻ trong Safari.','To install, open the browser menu and choose Add to Home Screen. On iPhone, use Share in Safari.'],
+  check: ['Đang kiểm tra bộ nhớ…','Checking storage…'],
+  download: ['Tải thư viện · 26 MB','Download library · 26 MB'],
+  done: ['Đã tải đủ 56 âm','All 56 sounds available'],
+  unavailable: ['Mở trang qua HTTPS hoặc localhost trong trình duyệt hỗ trợ lưu ngoại tuyến.','Open this page over HTTPS or localhost in a browser with offline storage.'],
+  progress: ['bản thu dùng được ngoại tuyến, cùng 12 âm tổng hợp.','recordings available offline, plus 12 synthesized sounds.'],
+  retry: ['Kiểm tra kết nối và dung lượng trống rồi thử lại.','Check your connection and free space, then retry.'],
+
+  title: ['Đêm êm — Một chút bình yên trước giấc ngủ','Đêm êm — A peaceful moment before sleep'],
+  homeLink: ['Đêm êm, trang chủ','Đêm êm home'],
+  language: ['Ngôn ngữ','Language'],
+  dim: ['Giảm ánh sáng','Dim lights'],
+  return: ['Trở về bộ trộn','Back to mixer'],
+  first: ['Để ngày dài','Let the day'],
+  second: ['khép lại ','come to a '],
+  last: ['êm hơn.','gentle close.'],
+  intro: ['Một chút mưa. Một làn gió.','A little rain. A gentle breeze.'],
+  invite: ['Phối khoảng bình yên của riêng bạn.','Create your own peaceful soundscape.'],
+  timer: ['Hẹn giờ ngủ','Sleep timer'],
+  unlimited: ['Không giới hạn','No limit'],
+  min: [' phút',' min'],
+  sleep: ['Chế độ ngủ','Sleep mode'],
+  normalHint: ['Âm thanh nhỏ dần trong 30 giây cuối.','The mix fades out over the last 30 seconds.'],
+  sleepHint: ['Tăng âm trong 8 giây, tự làm tối và giảm âm trong 2 phút cuối.','Fade in for 8 seconds, dim automatically and fade out over the last 2 minutes.'],
+  noEnd: ['Tăng âm trong 8 giây và tự làm tối. Phát đến khi bạn tạm dừng.','Fade in for 8 seconds and dim automatically. Play until paused.'],
+  studio: ['Không gian của bạn','Your soundscape'],
+  presets: ['Bản phối sẵn','Presets'],
+  selected: ['Đã chọn','Selected'],
+  filter: ['Lọc âm thanh','Filter sounds'],
+  search: ['Tìm âm thanh','Find a sound'],
+  all: ['Tất cả','All'],
+  weather: ['Thời tiết','Weather'],
+  nature: ['Thiên nhiên','Nature'],
+  asmr: ['ASMR','ASMR'],
+  places: ['Không gian','Places'],
+  home: ['Đời sống','Home'],
+  noise: ['Âm nền','Noise'],
+  music: ['Nhạc','Music'],
+  empty: ['Không có âm phù hợp.','No sounds match.'],
+  show: ['Xem tất cả','Show all'],
+  volume: ['Âm lượng','Volume'],
+  recorded: ['Bản thu','Recording'],
+  synth: ['Tổng hợp','Synthesized'],
+  save: ['Lưu bản phối','Save mix'],
+  saved: ['Đã lưu','Saved'],
+  clear: ['Bỏ chọn tất cả','Clear all'],
+  mixName: ['Tên bản phối','Mix name'],
+  newName: ['Đặt tên khác để lưu bản phối mới.','Choose a different name for the new mix.'],
+  cancel: ['Hủy','Cancel'],
+  noneSaved: ['Chưa có bản phối nào trên thiết bị này.','No mixes saved on this device yet.'],
+  initial: ['Bản phối cũ','Previous mix'],
+  remove: ['Xóa','Delete'],
+  undo: ['Hoàn tác','Undo'],
+  deleted: ['Đã xóa bản phối.','Mix deleted.'],
+  savedOk: ['Đã lưu trên thiết bị này.','Saved on this device.'],
+  saveError: ['Không lưu được. Hãy kiểm tra bộ nhớ trình duyệt.','Could not save. Check browser storage.'],
+  needSound: ['Chọn ít nhất một âm trong thư viện để lưu.','Select a library sound to save a mix.'],
+  chooseFile: ['Chọn tệp âm thanh','Choose audio file'],
+  noFile: ['Chưa chọn tệp','No file selected'],
+  upload: ['Thêm âm thanh của bạn','Add your own audio'],
+  privacy: ['Tệp phát lặp trên máy của bạn. Hãy mở lại tệp sau khi tải lại trang.','Your file loops on this device. Reopen it after a page reload.'],
+  file: ['Âm thanh của bạn','Your audio'],
+  fileVolume: ['Âm lượng tệp','File volume'],
+  removeFile: ['Gỡ tệp','Remove file'],
+  fileError: ['Không mở được tệp. Hãy thử MP3 hoặc WAV.','Cannot play this file. Try MP3 or WAV.'],
+  loading: ['Đang tải âm thanh…','Loading audio…'],
+  missing: ['Chưa tải được âm này. Kiểm tra mạng và chọn lại.','Sound unavailable. Check your connection and try again.'],
+  play: ['Phát âm thanh','Play sounds'],
+  pause: ['Tạm dừng','Pause'],
+  ready: ['Sẵn sàng thả lỏng','Ready to unwind'],
+  playing: ['Cứ thả lỏng thôi…','Time to relax…'],
+  select: ['Chọn âm để bắt đầu','Choose a sound to start'],
+  master: ['Âm lượng chung','Master volume'],
+  remaining: ['Còn lại','Remaining'],
+  end: ['Đã hết giờ. Chúc bạn ngủ ngon.','Time is up. Sleep well.'],
+  error: ['Chưa phát được. Hãy nhấn Phát để thử lại.','Playback stopped. Press Play to try again.'],
+  interrupted: ['Âm thanh bị gián đoạn. Nhấn Phát để tiếp tục.','Playback interrupted. Press Play to continue.'],
+  about: ['44 bản thu và 12 âm tổng hợp. Hãy bắt đầu với âm lượng nhỏ.','44 recordings and 12 synthesized sounds. Start at a low volume.']
 };
-renderLanguage();
+
+function localize(values) { return values[languages.indexOf(lang)]; }
+function t(key) { return localize(labels[key]); }
+function translatePage() {
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  document.querySelectorAll('[data-text]').forEach(el => el.textContent = t(el.dataset.text));
+  document.querySelectorAll('[data-label]').forEach(el => el.setAttribute('aria-label', t(el.dataset.label)));
+}

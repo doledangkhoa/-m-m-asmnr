@@ -32,6 +32,7 @@ const labels = {
   unlimited: ['Không giới hạn','No limit'],
   min: [' phút',' min'],
   sleep: ['Chế độ ngủ','Sleep mode'],
+  softness: ['Giảm âm cao','Soften treble'],
   normalHint: ['Âm thanh nhỏ dần trong 30 giây cuối.','The mix fades out over the last 30 seconds.'],
   sleepHint: ['Tăng âm trong 8 giây, tự làm tối và giảm âm trong 2 phút cuối.','Fade in for 8 seconds, dim automatically and fade out over the last 2 minutes.'],
   noEnd: ['Tăng âm trong 8 giây và tự làm tối. Phát đến khi bạn tạm dừng.','Fade in for 8 seconds and dim automatically. Play until paused.'],

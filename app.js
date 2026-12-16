@@ -29,6 +29,7 @@ const memory = read('dem-em-volumes', {});
 for (const {id} of sounds) remembered[id] = clamp(memory[id]) || 35;
 for (const id of Object.keys(levels)) levels[id] = Math.min(levels[id], clamp(memory[id]) || levels[id]);
 $('master').value = clamp(read('dem-em-master', 34));
+$('softness').value = clamp(read('dem-em-softness', 65));
 $('sleep').checked = read('dem-em-sleep', false) === true;
 
 function tell(key, extra = '') {
@@ -81,7 +82,7 @@ for (const sound of sounds) {
   $('sounds').append(card);
 }
 
-function change(sound, volume) {
+function change(sound, volume, sync = true) {
   const {id} = sound;
   levels[id] = volume;
   if (volume) remembered[id] = volume;
@@ -90,11 +91,13 @@ function change(sound, volume) {
   toggle.setAttribute('aria-pressed', String(volume > 0));
   slider.value = volume;
   value.textContent = volume + '%';
-  if (mixer.active || !volume) mixer.set(sound, volume);
+  if (sync && (mixer.active || !volume)) mixer.set(sound, volume);
 }
 
 function applyMix(next) {
-  for (const sound of sounds) change(sound, clamp(next[sound.id]));
+  for (const sound of sounds) change(sound, clamp(next[sound.id]), !mixer.active);
+  if (mixer.active && selected().length) mixer.transition(sounds, levels);
+  else if (mixer.active) for (const sound of sounds) mixer.set(sound, 0);
   persist('dem-em-volumes', remembered);
   resetFilter();
   refresh();
@@ -237,6 +240,11 @@ $('master').oninput = () => {
   mixer.setMaster(Number($('master').value));
 };
 $('master').onchange = () => persist('dem-em-master', Number($('master').value));
+$('softness').oninput = () => {
+  $('tone-value').textContent = $('softness').value + '%';
+  mixer.setSoftness(Number($('softness').value));
+};
+$('softness').onchange = () => persist('dem-em-softness', Number($('softness').value));
 
 function pause(clear = false) {
   session++;
@@ -308,6 +316,11 @@ function showSaved() {
       $('master').value = clamp(mix.master);
       $('master').oninput();
       $('master').onchange();
+      if (mix.softness != null) {
+        $('softness').value = clamp(mix.softness);
+        $('softness').oninput();
+        $('softness').onchange();
+      }
       $('sleep').checked = !!mix.sleep;
       $('sleep').onchange();
       $('timer').value = times.includes(mix.timer) ? mix.timer : 30;
@@ -350,7 +363,8 @@ $('save-form').onsubmit = event => {
     $('name').select();
     return;
   }
-  const mix = {name, levels:{...levels}, timer, master:Number($('master').value), sleep:$('sleep').checked};
+  const mix = {name, levels:{...levels}, timer, master:Number($('master').value),
+    softness:Number($('softness').value), sleep:$('sleep').checked};
   if (!saveList([...mixes, mix])) return;
   $('name').value = '';
   panel();
@@ -430,5 +444,6 @@ $('language').onchange = event => {
 
 for (const sound of sounds) change(sound, levels[sound.id] || 0);
 $('master').oninput();
+$('softness').oninput();
 renderLanguage();
 renderTime();

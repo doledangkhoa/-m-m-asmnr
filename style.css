@@ -569,6 +569,9 @@ select,input[type=search],#name,.search {
 #language { margin-left:auto; margin-right:22px; background:var(--bg); font-size:14px }
 #scene { display:block; width:100%; max-width:420px; margin:14px 0 8px }
 .timer-panel { padding-top:14px }
+.tone { width:100%; display:flex; align-items:center; gap:14px; min-height:40px }
+.tone span { flex-shrink:0 }
+.tone output { min-width:4ch; text-align:right; font-size:14px; font-variant-numeric:tabular-nums; color:var(--accent) }
 .sleep { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:42px; cursor:pointer }
 #sleep {
   appearance:none;

@@ -2,7 +2,7 @@
 
 // Cache names include the project path. Other Pages sites can share this origin.
 const prefix = 'dem-em:' + self.registration.scope;
-const shell = prefix + 'shell-lake';
+const shell = prefix + 'shell-distant-rain';
 const recordings = prefix + 'recordings';
 const files = [
   './', 'index.html', 'style.css', 'app.js', 'catalog.js', 'language.js', 'audio.js',

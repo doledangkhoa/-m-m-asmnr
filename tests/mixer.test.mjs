@@ -6,8 +6,8 @@ import vm from 'node:vm';
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 const ui = read('index.html');
 const source = ['language.js', 'catalog.js', 'audio.js', 'synth.js'].map(read).join('\n');
-const { sounds, presets, labels, languages, Mixer, synthesize, blendSeam } = vm.runInNewContext(
-  source + '\n({sounds, presets, labels, languages, Mixer, synthesize, blendSeam})',
+const { sounds, presets, labels, languages, Mixer, synthesize, blendSeam, softenPeaks } = vm.runInNewContext(
+  source + '\n({sounds, presets, labels, languages, Mixer, synthesize, blendSeam, softenPeaks})',
   { Math }
 );
 
@@ -46,11 +46,55 @@ test('sleep and standard timers fade to silence at the deadline', () => {
       linearRampToValueAtTime:(...args) => ramps.push(args)
     }};
     mixer.schedule(900, sleep, true);
-    assert.deepEqual(ramps, [[0,12],[1,sleep ? 20 : 12.6],[1,sleep ? 792 : 882],[0,912]]);
+    assert.deepEqual(ramps, [[0,12],[1,sleep ? 20 : 15],[1,sleep ? 792 : 882],[0,912]]);
     ramps.length = 0;
     mixer.schedule(null, sleep, true);
     assert.equal(ramps.at(-1)[0], 1);
   }
+});
+
+test('a sudden splash is reduced on both channels without raising the quiet parts', () => {
+  const left = new Float32Array(72000).fill(.025);
+  left.fill(.4, 24000, 26400);
+  const right = left.map(v => v * .5);
+  const original = left.slice();
+  softenPeaks({length:left.length, sampleRate:24000, numberOfChannels:2, getChannelData:i => [left,right][i]});
+  assert.equal(left[0],original[0]);
+  assert.ok(left[24000] < .17);
+  assert.equal(left.at(-1),original.at(-1));
+  assert.ok(left.every((v,i) => v <= original[i] && right[i] === v * .5));
+});
+
+test('treble can be dialed down and reset without a volume jump', () => {
+  const mixer = new Mixer();
+  const changes = [];
+  mixer.ctx = {currentTime:4};
+  mixer.treble = {gain:{setTargetAtTime:(...args) => changes.push(args)}};
+  mixer.setSoftness(100);
+  mixer.setSoftness(0);
+  assert.ok(Math.abs(changes[0][0]+14) < .001);
+  assert.ok(changes[1][0] === 0);
+  assert.ok(changes.every(args => args[2] > 0));
+});
+
+test('switching back while a preset loads keeps the original track playing', async () => {
+  const mixer = new Mixer();
+  const levels = {rain:0, swell:45};
+  let finish;
+  const download = new Promise(resolve => { finish = resolve; });
+  mixer.tracks.set('rain', {source:{}});
+  mixer.tracks.set('swell', {});
+  mixer.set = () => download;
+  const released = [];
+  mixer.release = id => released.push(id);
+  mixer.transition(sounds,levels);
+  assert.equal(released.length,0);
+  levels.rain = 40;
+  levels.swell = 0;
+  mixer.transition(sounds,levels);
+  finish();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(released,['swell']);
 });
 
 test('the generated stereo buffers contain audio and a continuous loop boundary', () => {

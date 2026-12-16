@@ -1,11 +1,46 @@
 'use strict';
 
+// Use the same envelope on both channels so a loud drop doesn't shift the stereo image.
+// Measure before playback to ease down just before each peak, without lifting quiet gaps.
+function softenPeaks(buffer) {
+  const block = Math.round(buffer.sampleRate * .025);
+  const frames = Math.ceil(buffer.length / block);
+  const gains = new Float32Array(frames);
+  const channels = Array.from({length:buffer.numberOfChannels}, (_, i) => buffer.getChannelData(i));
+  for (let f = 0; f < frames; f++) {
+    const start = f * block, end = Math.min(start + block, buffer.length);
+    let energy = 0, peak = 0;
+    for (const data of channels) {
+      for (let i = start; i < end; i++) {
+        energy += data[i] * data[i];
+        peak = Math.max(peak, Math.abs(data[i]));
+      }
+    }
+    const rms = Math.sqrt(energy / ((end-start) * channels.length));
+    const excess = Math.max(1, rms / .09, peak / .39);
+    gains[f] = excess ** -.78;
+  }
+  // 150 ms look-ahead and a slower release avoid a hard step between blocks.
+  for (let f = frames-2; f >= 0; f--) gains[f] = Math.min(gains[f], gains[f+1] + .12);
+  for (let f = 1; f < frames; f++) gains[f] = Math.min(gains[f], gains[f-1] + .024);
+  for (let f = 0; f < frames; f++) {
+    const from = Math.min(gains[f], gains[f-1] ?? 1);
+    const to = Math.min(gains[f], gains[f+1] ?? 1);
+    if (from === 1 && to === 1) continue;
+    const start = f * block, end = Math.min(start + block, buffer.length);
+    for (const data of channels) {
+      for (let i = start; i < end; i++) data[i] *= from + (to-from) * (i-start) / block;
+    }
+  }
+}
+
 class Mixer {
   constructor(onState, onFailure) {
     this.onState = onState;
     this.onFailure = onFailure;
     this.tracks = new Map();
     this.active = false;
+    this.softness = 65;
   }
 
   setup() {
@@ -18,7 +53,11 @@ class Mixer {
     this.master = ctx.createGain();
     this.fade = ctx.createGain();
     this.fade.gain.value = 0;
-    this.bus.connect(this.master).connect(this.fade);
+    this.treble = ctx.createBiquadFilter();
+    this.treble.type = 'highshelf';
+    this.treble.frequency.value = 1600;
+    this.treble.gain.value = -this.softness * .14;
+    this.bus.connect(this.treble).connect(this.master).connect(this.fade);
     // Let the platform manage the actual mix as media, including lock-screen controls.
     try {
       if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
@@ -58,13 +97,18 @@ class Mixer {
     if (this.master) this.master.gain.setTargetAtTime(volume / 100, this.ctx.currentTime, .08);
   }
 
+  setSoftness(value) {
+    this.softness = value;
+    if (this.treble) this.treble.gain.setTargetAtTime(-value * .14, this.ctx.currentTime, .18);
+  }
+
   schedule(seconds, sleep, start = false) {
     const now = this.ctx.currentTime;
     const gain = this.fade.gain;
     const current = gain.value;
     gain.cancelScheduledValues(now);
     gain.setValueAtTime(start ? 0 : current, now);
-    const ramp = Math.min(start && sleep ? 8 : .6, seconds == null ? Infinity : seconds / 4);
+    const ramp = Math.min(start ? (sleep ? 8 : 3) : .6, seconds == null ? Infinity : seconds / 4);
     const tail = sleep ? 120 : 30;
     const target = seconds == null ? 1 : Math.min(1, (seconds - ramp) / tail);
     gain.linearRampToValueAtTime(Math.max(0, target), now + ramp);
@@ -88,6 +132,7 @@ class Mixer {
       buffer = synthesize(this.ctx, sound);
     }
     if (track.abort.signal.aborted) return;
+    softenPeaks(buffer);
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
@@ -96,16 +141,34 @@ class Mixer {
     track.gain = this.ctx.createGain();
     track.gain.gain.value = 0;
     source.connect(track.gain).connect(this.bus);
-    this.volume(track);
+    this.volume(track, .65);
     source.start(0, sound.file ? Math.random() * buffer.duration * .6 : 0);
     this.onState('ready', sound.id);
   }
 
-  volume(track) {
-    track.gain.gain.setTargetAtTime(track.level * .006, this.ctx.currentTime, .12);
+  volume(track, smoothing = .15) {
+    track.gain.gain.setTargetAtTime(track.level * .006, this.ctx.currentTime, smoothing);
   }
 
-  set(sound, level) {
+  transition(sounds, levels) {
+    // Hold the old ambience while the first incoming layer downloads.
+    const incoming = sounds.filter(s => levels[s.id] > 0);
+    const pending = [];
+    for (const sound of incoming) {
+      const ready = this.set(sound, levels[sound.id], .65);
+      if (!this.tracks.get(sound.id)?.source) pending.push(ready);
+    }
+    const outgoing = [...this.tracks].filter(([id]) => !levels[id]);
+    const releaseOld = () => {
+      for (const [id, track] of outgoing) {
+        if (!levels[id] && this.tracks.get(id) === track) this.release(id, track, .85);
+      }
+    };
+    if (pending.length) Promise.race(pending).then(releaseOld);
+    else releaseOld();
+  }
+
+  set(sound, level, smoothing) {
     const id = sound.id;
     const track = this.tracks.get(id);
     if (level === 0) {
@@ -114,7 +177,7 @@ class Mixer {
     }
     if (track) {
       track.level = level;
-      if (track.gain) this.volume(track);
+      if (track.gain) this.volume(track, smoothing);
       return track.ready;
     }
     if (!this.active) return;
@@ -129,13 +192,13 @@ class Mixer {
     return next.ready;
   }
 
-  release(id, track) {
+  release(id, track, smoothing = .08) {
     this.tracks.delete(id);
     track.abort.abort();
     if (track.source) {
       const now = this.ctx.currentTime;
-      track.gain.gain.setTargetAtTime(0, now, .045);
-      track.source.stop(now + .25);
+      track.gain.gain.setTargetAtTime(0, now, smoothing);
+      track.source.stop(now + smoothing * 6);
       track.source.onended = () => track.gain.disconnect();
     }
     this.onState('idle', id);

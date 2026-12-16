@@ -33,6 +33,11 @@
       <p><span data-text="intro"></span><br><span data-text="invite"></span></p>
       <canvas id="scene" width="840" height="392" aria-hidden="true"></canvas>
       <div class="timer-panel">
+        <label class="tone" for="softness">
+          <span data-text="softness"></span>
+          <input id="softness" type="range" min="0" max="100" value="65">
+          <output id="tone-value" for="softness" aria-hidden="true">65%</output>
+        </label>
         <label for="timer" data-text="timer"></label>
         <select id="timer"></select>
         <label class="sleep"><span data-text="sleep"></span><input id="sleep" type="checkbox" role="switch" aria-describedby="timer-help"></label>

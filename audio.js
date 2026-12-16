@@ -118,6 +118,29 @@ class Mixer {
     }
   }
 
+  async generate(sound, signal) {
+    if (sound.group !== 'music' || typeof Worker === 'undefined') return synthesize(this.ctx, sound);
+    let worker;
+    try {
+      worker = new Worker('synth-worker.js');
+      const result = await new Promise((resolve, reject) => {
+        signal.addEventListener('abort', () => resolve(null), {once:true});
+        worker.onmessage = event => resolve(event.data);
+        worker.onerror = reject;
+        worker.postMessage(sound);
+      });
+      if (!result) return;
+      const {pcm, sampleRate} = result;
+      const buffer = this.ctx.createBuffer(pcm.length, pcm[0].length, sampleRate);
+      pcm.forEach((channel, i) => buffer.copyToChannel(channel, i));
+      return buffer;
+    } catch {
+      if (!signal.aborted) return synthesize(this.ctx, sound);
+    } finally {
+      worker?.terminate();
+    }
+  }
+
   async load(sound, track) {
     let buffer;
     if (sound.file) {
@@ -129,7 +152,7 @@ class Mixer {
         if (track.abort.signal.aborted) throw Error('Download cancelled');
       } finally { clearTimeout(timeout); }
     } else {
-      buffer = synthesize(this.ctx, sound);
+      buffer = await this.generate(sound, track.abort.signal);
     }
     if (track.abort.signal.aborted) return;
     softenPeaks(buffer);

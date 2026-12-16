@@ -6,21 +6,23 @@
 
 ## Start listening
 
-1. Pick one of eight presets or search for a sound in either language. Vietnamese search also works without diacritics.
+1. Press **Play sounds** to start with **Distant rain** and a little brown noise. Try **Slow surf**, **Quiet creek** or **Night piano** while listening. There are twelve presets, and you can search in either language. Vietnamese search also works without diacritics.
 2. Adjust each slider and start with a low master volume. Tap a sound to mute it and tap again to restore its last level. **Selected** shows just the active library sounds.
 3. Choose 15, 30, 45, 60, 90 or 120 minutes, or **No limit**. Press **Play sounds**. Pausing keeps the remaining time.
 4. Use **Save mix** to name a combination. Open **Saved** to load or delete it. You can undo the last deletion until you reload the page.
 
-**Sleep mode** fades in for eight seconds, dims the page after ten seconds and fades out over the last two minutes. In standard mode the fade lasts 30 seconds. With no time limit, playback continues until you pause it. Use **Back to mixer** or Escape to leave the dimmed view.
+**Soften treble** reduces high frequencies across the mix. Move it right to soften a hiss or left to restore detail. The default is 65%. The mixer also reduces short peaks in built-in sounds before playback.
+
+**Sleep mode** fades in for eight seconds, dims the page after ten seconds and fades out over the last two minutes. Standard playback fades in over three seconds and fades out over the final 30 seconds. With no time limit, playback continues until you pause it. Use **Back to mixer** or Escape to leave the dimmed view.
 
 ## Sound library
 
-The mixer has **56 sounds**. The 44 recordings load as you use them. The browser generates the other 12 sounds on the device.
+The mixer has **59 sounds**. It loads 44 original recordings and three longer mixes on demand. The browser generates the other 12 sounds on the device.
 
 | Category | Count | Examples |
 | --- | ---: | --- |
-| Weather | 10 | Gentle rain, tin roof rain, distant thunder, snowfall |
-| Nature | 11 | Ocean waves, bamboo grove, crackling fire, night insects |
+| Weather | 11 | Distant rain, gentle rain, tin roof rain, distant thunder, snowfall |
+| Nature | 13 | Slow surf, woodland creek, ocean waves, bamboo grove, crackling fire, night insects |
 | ASMR | 8 | Turning pages, fingernail taps, brushing hair, pencil writing, whispers |
 | Places | 7 | Library, coffee shop, Japanese train, airplane cabin |
 | Home | 8 | Mechanical keys, wind chimes, vinyl crackle, making tea |
@@ -33,13 +35,13 @@ See [recording credits](AUDIO.md) for the original Freesound links, creators and
 
 Open **Add your own audio → Choose audio file** to loop a local file alongside the mix. The button follows the site's language. The system file dialog follows your device settings. MP3 and WAV are good starting points.
 
-Personal audio stays on the device. Reopen it after reloading the page. Saved mixes contain library levels, master volume, timer and Sleep mode settings. Earlier saved mixes appear under **Saved**. Settings use local storage in the current browser. Clearing site data removes the settings and downloaded audio.
+Personal audio stays on the device. Reopen it after reloading the page. Saved mixes contain library levels, master volume, treble reduction, timer and Sleep mode settings. Earlier mixes appear under **Saved** and use your current treble setting. Settings use local storage in the current browser. Clearing site data removes the settings and downloaded audio.
 
 The app has no accounts or analytics. It serves its own fonts under the SIL Open Font License. See the [DM Sans license](fonts/dm-sans-LICENSE.txt) and [Playfair Display license](fonts/playfair-display-LICENSE.txt).
 
 ## Offline listening and installation
 
-Open **Offline listening and installation** below the timer while online. The service worker stores the app files and recordings as they play. Select **Download library** to cache the entire collection, about 26 MB. Wait for the confirmation that all 56 sounds are available before disconnecting. A retry skips clips already cached.
+Open **Offline listening and installation** below the timer while online. The service worker stores the app files and recordings as they play. Select **Download library** to cache the entire collection, about 30 MB. Wait for the confirmation that all 59 sounds are available before disconnecting. If you previously downloaded the library, use the same button to fetch only the missing tracks.
 
 Use the install button when available or choose **Add to Home Screen** in the browser menu. In Safari on iPhone, open the Share menu. Offline access requires HTTPS or localhost and available browser storage.
 
@@ -68,7 +70,7 @@ node --test tests/mixer.test.mjs
 | `index.html`, `style.css`, `scene.js` | Responsive mixer, night landscape and reduced motion |
 | `app.js`, `language.js` | Playback controls, saved mixes, timer, personal file picker and translations |
 | `catalog.js`, `audio/` | Sound IDs, presets, bilingual names and recordings |
-| `audio.js`, `synth.js` | Web Audio signal chain, envelopes, synthesis and seamless loops |
+| `audio.js`, `synth.js`, `synth-worker.js` | Web Audio signal chain, peak control, background music synthesis and loop blending |
 | `manifest.webmanifest`, `offline.js`, `sw.js` | Installation, cache status and offline delivery |
 
 ## Deployment

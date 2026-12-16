@@ -2,11 +2,11 @@
 
 // Cache names include the project path. Other Pages sites can share this origin.
 const prefix = 'dem-em:' + self.registration.scope;
-const shell = prefix + 'shell-distant-rain';
+const shell = prefix + 'shell-quiet-creek';
 const recordings = prefix + 'recordings';
 const files = [
   './', 'index.html', 'style.css', 'app.js', 'catalog.js', 'language.js', 'audio.js',
-  'scene.js', 'synth.js', 'offline.js', 'manifest.webmanifest', 'icon.svg',
+  'scene.js', 'synth.js', 'synth-worker.js', 'offline.js', 'manifest.webmanifest', 'icon.svg',
   'icon-192.png', 'icon-512.png',
   ...['latin','latin-ext'].map(s => 'fonts/dm-sans-' + s + '-wght-normal.woff2'),
   ...['latin','latin-ext','vietnamese'].flatMap(s => ['normal','italic'].map(

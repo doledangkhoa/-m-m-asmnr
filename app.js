@@ -97,13 +97,16 @@ function change(sound, volume, sync = true) {
 
 function showPresets(large) {
   layered = large;
-  $('simple').setAttribute('aria-pressed', String(!large));
-  $('layered').setAttribute('aria-pressed', String(large));
-  visiblePresets = presets.filter(([, mix]) => (Object.keys(mix).length >= 5) === large);
+  // Older cached pages have a single row and no group buttons.
+  $('simple')?.setAttribute('aria-pressed', String(!large));
+  $('layered')?.setAttribute('aria-pressed', String(large));
+  visiblePresets = $('layered')
+    ? presets.filter(([, mix]) => (Object.keys(mix).length >= 5) === large)
+    : presets;
   $('presets').replaceChildren(...visiblePresets.map(([names, mix]) => {
     const b = button(localize(names), () => applyMix(mix));
     const ids = Object.keys(mix);
-    if (large) {
+    if (ids.length >= 5 && labels.soundUnit) {
       const count = document.createElement('small');
       count.textContent = ids.length + ' ' + t('soundUnit');
       b.append(' ', count);
@@ -124,8 +127,8 @@ function markPreset() {
   });
 }
 
-$('simple').onclick = () => showPresets(false);
-$('layered').onclick = () => showPresets(true);
+$('simple')?.addEventListener('click', () => showPresets(false));
+$('layered')?.addEventListener('click', () => showPresets(true));
 
 function applyMix(next) {
   for (const sound of sounds) change(sound, clamp(next[sound.id]), !mixer.active);

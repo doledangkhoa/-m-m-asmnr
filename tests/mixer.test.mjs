@@ -50,6 +50,29 @@ test('each size from five to eight has two mixes with a distinct lead and restra
   }
 });
 
+test('offline installation requests the root page and scripts under the same revision', async () => {
+  const handlers = {};
+  let installed;
+  const scope = 'https://example.org/mixer/';
+  vm.runInNewContext(read('sw.js'), {
+    URL, Request,
+    self: {
+      registration:{scope}, skipWaiting(){},
+      addEventListener:(event, fn) => { handlers[event] = fn; }
+    },
+    caches:{open:async () => ({addAll:async requests => { installed = requests; }})}
+  });
+  let work;
+  handlers.install({waitUntil:promise => { work = promise; }});
+  await work;
+  const urls = installed.map(request => new URL(request.url));
+  const rev = urls.find(url => url.pathname === '/mixer/').searchParams.get('rev');
+  assert.ok(rev);
+  for (const path of ['index.html', 'catalog.js', 'language.js', 'app.js', 'style.css']) {
+    assert.ok(urls.some(url => url.href === scope + path + '?rev=' + rev), path);
+  }
+});
+
 test('sleep and standard timers fade to silence at the deadline', () => {
   const mixer = new Mixer();
   mixer.ctx = {currentTime:12};

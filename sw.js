@@ -2,7 +2,8 @@
 
 // Cache names include the project path. Other Pages sites can share this origin.
 const prefix = 'dem-em:' + self.registration.scope;
-const shell = prefix + 'shell-layered-presets';
+const revision = 'layered-mixer';
+const shell = prefix + 'shell-' + revision;
 const recordings = prefix + 'recordings';
 const files = [
   './', 'index.html', 'style.css', 'app.js', 'catalog.js', 'language.js', 'audio.js',
@@ -15,7 +16,13 @@ const files = [
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(shell);
-    await cache.addAll(files.map(file => new Request(new URL(file,self.registration.scope), {cache:'reload'})));
+    // Pages can still serve the old HTML at the root when the new JS arrives.
+    // Request one revision across the shell. Reads below ignore the query.
+    await cache.addAll(files.map(file => {
+      const url = new URL(file, self.registration.scope);
+      url.searchParams.set('rev', revision);
+      return new Request(url, {cache:'reload'});
+    }));
     await self.skipWaiting();
   })());
 });

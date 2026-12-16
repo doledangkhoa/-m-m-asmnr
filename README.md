@@ -90,4 +90,4 @@ node --test tests/mixer.test.mjs
 
 ## Deployment
 
-GitHub Pages serves the root of the `main` branch. All asset paths are relative so the site works under the repository subdirectory. When an app file changes, update the shell cache name in `sw.js`. Change the recording cache name in both `sw.js` and `offline.js` if you replace previously cached MP3s.
+GitHub Pages serves the root of the `main` branch. All asset paths are relative so the site works under the repository subdirectory. When an app file changes, update `revision` in `sw.js` and the `?rev=` suffix for changed scripts and styles in `index.html`. Change the recording cache name in both `sw.js` and `offline.js` if you replace previously cached MP3s.

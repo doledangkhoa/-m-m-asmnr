@@ -6,10 +6,25 @@
 
 ## Start listening
 
-1. Press **Play sounds** to start with **Distant rain** and a little brown noise. Try **Slow surf**, **Quiet creek** or **Night piano** while listening. There are twelve presets, and you can search in either language. Vietnamese search also works without diacritics.
+1. Press **Play sounds** to start with **Distant rain** and a little brown noise. Browse 20 presets by sound count or search the library in either language. Vietnamese search also works without diacritics.
 2. Adjust each slider and start with a low master volume. Tap a sound to mute it and tap again to restore its last level. **Selected** shows just the active library sounds.
 3. Choose 15, 30, 45, 60, 90 or 120 minutes, or **No limit**. Press **Play sounds**. Pausing keeps the remaining time.
 4. Use **Save mix** to name a combination. Open **Saved** to load or delete it. You can undo the last deletion until you reload the page.
+
+### Layered presets
+
+Choose **5–8 sounds** to browse eight fuller scenes. Switching groups leaves the current mix playing until you pick a preset. Each scene has a lead sound and quieter details. While playing, the mixer waits for the new lead before fading out the previous scene.
+
+| Sounds | Presets |
+| --- | --- |
+| 5 | Porch rain, Fireside cat |
+| 6 | Moonlit bay, Sleeper train |
+| 7 | Creekside tent, Midnight bookshop |
+| 8 | Misty valley, Seaside cabin |
+
+Try **Seaside cabin** and tap **Selected** to adjust the waves, wind, fire, window rain, cat, brown noise, piano and vinyl individually. Tap **Selected** again to add more sounds from the full library. The group sizes describe the presets only. Choose **2–4 sounds** to return to the original twelve presets.
+
+### Tone and timing
 
 **Soften treble** reduces high frequencies across the mix. Move it right to soften a hiss or left to restore detail. The default is 65%. The mixer also reduces short peaks in built-in sounds before playback.
 

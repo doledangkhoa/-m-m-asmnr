@@ -102,5 +102,16 @@ const presets = [
   [['Tokyo ngày mưa', 'Rainy Tokyo'], {drizzle:36, window:12, japan:10, piano:9}],
   [['Rừng khuya', 'Midnight Forest'], {grove:32, bamboo:14, crickets:6, village:12}],
   [['Phòng ngủ ấm', 'Cozy Bedroom'], {cat:22, fan:30, fire:14}],
-  [['Biển đêm', 'Ocean Night'], {swell:38, boat:12, pad:9}]
+  [['Biển đêm', 'Ocean Night'], {swell:38, boat:12, pad:9}],
+
+  // A steady foreground with quieter details. Keep the combined levels close
+  // to the smaller mixes, even when the scene contains eight sounds.
+  [['Mưa hiên nhà', 'Porch rain'], {drizzle:40, leaves:17, wind:12, window:9, brown:9}],
+  [['Mèo bên lò sưởi', 'Fireside cat'], {cat:32, fire:20, snow:16, fan:11, cloth:6}],
+  [['Vịnh trăng', 'Moonlit bay'], {swell:38, boat:16, water:13, brown:10, pad:8, chimes:4}],
+  [['Chuyến tàu khuya', 'Sleeper train'], {metro:34, city:19, window:12, ac:10, piano:8, vinyl:5}],
+  [['Lều bên suối', 'Creekside tent'], {tent:32, stream:21, wind:13, bamboo:9, brown:8, crickets:5, frogs:4}],
+  [['Tiệm sách đêm', 'Midnight bookshop'], {rain:34, library:18, cat:13, pages:9, guitar:8, pencil:6, cloth:5}],
+  [['Thung lũng sương', 'Misty valley'], {grove:34, leaves:18, village:12, bamboo:10, drone:8, crickets:6, drops:5, frogs:4}],
+  [['Nhà gỗ ven biển', 'Seaside cabin'], {ocean:33, wind:17, fire:13, window:10, cat:9, brown:7, piano:6, vinyl:4}]
 ];

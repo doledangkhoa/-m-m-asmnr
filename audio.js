@@ -174,20 +174,27 @@ class Mixer {
   }
 
   transition(sounds, levels) {
-    // Hold the old ambience while the first incoming layer downloads.
-    const incoming = sounds.filter(s => levels[s.id] > 0);
-    const pending = [];
-    for (const sound of incoming) {
-      const ready = this.set(sound, levels[sound.id], .65);
-      if (!this.tracks.get(sound.id)?.source) pending.push(ready);
+    const transition = this.transitionId = Symbol();
+    const outgoing = [];
+    for (const [id, track] of this.tracks) {
+      if (levels[id]) continue;
+      if (track.source) outgoing.push([id, track]);
+      else this.release(id, track);
     }
-    const outgoing = [...this.tracks].filter(([id]) => !levels[id]);
+
+    // Start all downloads together. A quiet detail may arrive well before the
+    // main ambience, so wait for the loudest layer before fading the old scene.
+    const incoming = sounds.filter(s => levels[s.id] > 0)
+      .sort((a,b) => levels[b.id] - levels[a.id]);
+    const [lead] = incoming;
+    const [ready] = incoming.map(sound => this.set(sound, levels[sound.id], .65));
     const releaseOld = () => {
+      if (this.transitionId !== transition) return;
       for (const [id, track] of outgoing) {
         if (!levels[id] && this.tracks.get(id) === track) this.release(id, track, .85);
       }
     };
-    if (pending.length) Promise.race(pending).then(releaseOld);
+    if (ready && !this.tracks.get(lead.id)?.source) ready.then(releaseOld);
     else releaseOld();
   }
 

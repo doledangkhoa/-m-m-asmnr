@@ -11,6 +11,7 @@ const mixer = new Mixer(trackState, failed);
 let timer = 30, playing = false, busy = false, session = 0, seconds = 1800;
 let endTime = null, tickHandle, dimHandle, autoDimmed = false, noticeHandle;
 let removed, mixes = [];
+let layered = false, visiblePresets = [];
 
 function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -94,12 +95,44 @@ function change(sound, volume, sync = true) {
   if (sync && (mixer.active || !volume)) mixer.set(sound, volume);
 }
 
+function showPresets(large) {
+  layered = large;
+  $('simple').setAttribute('aria-pressed', String(!large));
+  $('layered').setAttribute('aria-pressed', String(large));
+  visiblePresets = presets.filter(([, mix]) => (Object.keys(mix).length >= 5) === large);
+  $('presets').replaceChildren(...visiblePresets.map(([names, mix]) => {
+    const b = button(localize(names), () => applyMix(mix));
+    const ids = Object.keys(mix);
+    if (large) {
+      const count = document.createElement('small');
+      count.textContent = ids.length + ' ' + t('soundUnit');
+      b.append(' ', count);
+    }
+    b.title = ids.map(id => localize(sounds.find(s => s.id === id).names)).join(' · ');
+    return b;
+  }));
+  $('presets').scrollLeft = 0;
+  markPreset();
+}
+
+function markPreset() {
+  Array.from($('presets').children).forEach((b, i) => {
+    const mix = visiblePresets[i][1];
+    const match = sounds.every(s => (levels[s.id] || 0) === (mix[s.id] || 0));
+    b.classList.toggle('active', match);
+    b.setAttribute('aria-pressed', String(match));
+  });
+}
+
+$('simple').onclick = () => showPresets(false);
+$('layered').onclick = () => showPresets(true);
+
 function applyMix(next) {
   for (const sound of sounds) change(sound, clamp(next[sound.id]), !mixer.active);
   if (mixer.active && selected().length) mixer.transition(sounds, levels);
   else if (mixer.active) for (const sound of sounds) mixer.set(sound, 0);
   persist('dem-em-volumes', remembered);
-  resetFilter();
+  resetFilter(selected().length && $('category').value === 'selected' ? 'selected' : 'all');
   refresh();
 }
 
@@ -122,11 +155,7 @@ function refresh() {
     if ('MediaMetadata' in window && media.metadata?.title !== $('play-subtitle').textContent)
       media.metadata = new MediaMetadata({title:$('play-subtitle').textContent, artist:'Đêm êm'});
   }
-  Array.from($('presets').children).forEach((b, i) => {
-    const match = sounds.every(s => (levels[s.id] || 0) === (presets[i][1][s.id] || 0));
-    b.classList.toggle('active', match);
-    b.setAttribute('aria-pressed', String(match));
-  });
+  markPreset();
   if ($('category').value === 'selected') filterSounds();
   document.dispatchEvent(new CustomEvent('scenechange', {detail:active.slice().sort((a,b) => levels[b.id] - levels[a.id])[0]}));
 }
@@ -326,6 +355,7 @@ function showSaved() {
       $('timer').value = times.includes(mix.timer) ? mix.timer : 30;
       updateTimer();
       applyMix(mix.levels);
+      showPresets(selected().length >= 5);
       panel();
     });
     const remove = button(t('remove'), () => {
@@ -413,7 +443,7 @@ function renderLanguage() {
   if (!mixer.file) $('filename').textContent = t('noFile');
   $('timer').replaceChildren(...times.map(m => new Option(m ? m + t('min') : t('unlimited'), m)));
   $('timer').value = timer;
-  $('presets').replaceChildren(...presets.map(([names, mix]) => button(localize(names), () => applyMix(mix))));
+  showPresets(layered);
   const filter = $('category').value || 'all';
   const options = ['all','selected',...Object.keys(groups)];
   $('category').replaceChildren(...options.map(key => {

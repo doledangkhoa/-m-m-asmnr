@@ -36,6 +36,20 @@ test('every preset references a sound and every recording has a credit', () => {
   }
 });
 
+test('each size from five to eight has two mixes with a distinct lead and restrained levels', () => {
+  const mixes = presets.map(([, mix]) => Object.values(mix));
+  for (const size of [5, 6, 7, 8]) {
+    const group = mixes.filter(values => values.length === size);
+    assert.ok(group.length >= 2);
+    for (const values of group) {
+      const [lead, ...details] = values;
+      assert.ok(details.every(v => v > 0 && v < lead));
+      assert.ok(values.reduce((total,v) => total + v, 0) <= 100);
+      assert.ok(Math.hypot(...values) <= Math.hypot(48,12));
+    }
+  }
+});
+
 test('sleep and standard timers fade to silence at the deadline', () => {
   const mixer = new Mixer();
   mixer.ctx = {currentTime:12};
@@ -95,6 +109,31 @@ test('switching back while a preset loads keeps the original track playing', asy
   finish();
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(released,['swell']);
+});
+
+test('a quick switch cancels stale downloads and holds the old sound for the latest lead', async () => {
+  const mixer = new Mixer();
+  const finish = new Map();
+  mixer.tracks.set('rain', {source:{}});
+  mixer.set = ({id}) => {
+    const ready = new Promise(resolve => finish.set(id, resolve));
+    mixer.tracks.set(id, {ready});
+    return ready;
+  };
+  mixer.release = id => {
+    mixer.tracks.delete(id);
+    finish.get(id)?.();
+  };
+  mixer.transition(sounds, {grove:40, brown:8});
+  mixer.transition(sounds, {drizzle:6, swell:36, boat:12, wind:8, piano:4});
+  finish.get('drizzle')();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(!mixer.tracks.has('grove') && !mixer.tracks.has('brown'));
+  assert.ok(mixer.tracks.has('rain'));
+  finish.get('swell')();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(!mixer.tracks.has('rain'));
+  assert.equal(mixer.tracks.size, 5);
 });
 
 test('the generated stereo buffers contain audio and a continuous loop boundary', () => {

@@ -255,6 +255,30 @@ h2 {
   color:var(--muted)
 }
 
+.preset-groups {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px;
+  margin-top:8px;
+  font-size:14px;
+  color:var(--muted)
+}
+
+.preset-groups span { margin-right:8px }
+.preset-groups button {
+  padding:8px 10px;
+  background:none;
+  border:0;
+  border-bottom:2px solid transparent
+}
+.preset-groups button:hover { color:var(--text) }
+.preset-groups button[aria-pressed=true] {
+  color:var(--accent);
+  border-color:currentColor
+}
+.presets small { color:var(--muted); margin-left:8px }
+
 .presets {
   display:flex;
   gap:9px;
@@ -676,6 +700,8 @@ details { margin-top:20px }
   .timer-panel { max-width:none; margin:18px 0 12px; padding-top:12px; gap:4px }
   #timer-help { font-size:13px; min-height:1.6em }
   h2 { font-size:19px }
+  .preset-groups { font-size:13px }
+  .preset-groups button { padding:9px 7px }
   .presets { margin:6px -18px 2px; padding:4px 18px 7px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin }
   .presets button { flex-shrink:0; padding:8px 13px }
   .tools { gap:8px; margin-bottom:12px }

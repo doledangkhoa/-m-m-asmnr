@@ -12,8 +12,8 @@ const labels = {
   install: ['Cài Đêm êm','Install Đêm êm'],
   installTip: ['Để cài đặt, mở menu trình duyệt và chọn thêm vào màn hình chính. Trên iPhone, dùng nút Chia sẻ trong Safari.','To install, open the browser menu and choose Add to Home Screen. On iPhone, use Share in Safari.'],
   check: ['Đang kiểm tra bộ nhớ…','Checking storage…'],
-  download: ['Tải thư viện · 26 MB','Download library · 26 MB'],
-  done: ['Đã tải đủ 56 âm','All 56 sounds available'],
+  download: ['Tải thư viện · 30 MB','Download library · 30 MB'],
+  done: ['Đã tải đủ 59 âm','All 59 sounds available'],
   unavailable: ['Mở trang qua HTTPS hoặc localhost trong trình duyệt hỗ trợ lưu ngoại tuyến.','Open this page over HTTPS or localhost in a browser with offline storage.'],
   progress: ['bản thu dùng được ngoại tuyến, cùng 12 âm tổng hợp.','recordings available offline, plus 12 synthesized sounds.'],
   retry: ['Kiểm tra kết nối và dung lượng trống rồi thử lại.','Check your connection and free space, then retry.'],
@@ -87,7 +87,7 @@ const labels = {
   end: ['Đã hết giờ. Chúc bạn ngủ ngon.','Time is up. Sleep well.'],
   error: ['Chưa phát được. Hãy nhấn Phát để thử lại.','Playback stopped. Press Play to try again.'],
   interrupted: ['Âm thanh bị gián đoạn. Nhấn Phát để tiếp tục.','Playback interrupted. Press Play to continue.'],
-  about: ['44 bản thu và 12 âm tổng hợp. Hãy bắt đầu với âm lượng nhỏ.','44 recordings and 12 synthesized sounds. Start at a low volume.']
+  about: ['44 bản thu, 3 nền âm dài và 12 âm tổng hợp. Hãy bắt đầu với âm lượng nhỏ.','44 recordings, 3 extended soundscapes and 12 synthesized sounds. Start at a low volume.']
 };
 
 function localize(values) { return values[languages.indexOf(lang)]; }

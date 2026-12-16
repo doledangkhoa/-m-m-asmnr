@@ -1,6 +1,18 @@
 # Recording credits
 
-Each MP3 below comes from a Freesound entry marked [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Follow the title to the original recording and its license. The project trims the clips, filters the lowest and highest frequencies, balances the levels and encodes them at 80 kbps. The mixer blends the edges during playback.
+The original clips come from Freesound entries marked [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Follow each title below to the original recording and its license. The project trims the clips, filters the lowest and highest frequencies, balances the levels and encodes them at 80 kbps. The mixer blends the edges during playback.
+
+## Extended sleep mixes
+
+These three stereo tracks use overlapping sections of the credited recordings. Slower playback, gentle filtering and linked volume adjustments soften sharp drops and crests. The source filenames correspond to the credits below.
+
+| Track | Duration | Source clips |
+| --- | --- | --- |
+| [Distant rain](audio/drizzle.mp3) | 1m 52s | tent.mp3, city.mp3, rain.mp3 |
+| [Slow surf](audio/swell.mp3) | 2m 01s | ocean.mp3, wind.mp3 |
+| [Woodland creek](audio/grove.mp3) | 2m 08s | wind.mp3, stream.mp3, tent.mp3 |
+
+## Original recordings
 
 The noise generators, fan, singing bowl and musical instruments are synthesized locally in the browser. They use no third-party samples.
 

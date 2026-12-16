@@ -5,7 +5,7 @@ const clamp = value => Math.max(0, Math.min(100, Number(value) || 0));
 const selected = () => sounds.filter(s => levels[s.id]);
 const times = [0, 15, 30, 45, 60, 90, 120];
 const cards = new Map();
-const levels = {rain:55};
+const levels = {...presets[0][1]};
 const remembered = {};
 const mixer = new Mixer(trackState, failed);
 let timer = 30, playing = false, busy = false, session = 0, seconds = 1800;
@@ -27,8 +27,8 @@ const previous = read('dem-em-mixes', old?.levels ? [{...old, name:t('initial')}
 if (Array.isArray(previous)) mixes = previous.filter(m => typeof m?.name === 'string' && m.levels);
 const memory = read('dem-em-volumes', {});
 for (const {id} of sounds) remembered[id] = clamp(memory[id]) || 35;
-levels.rain = clamp(memory.rain) || 55;
-$('master').value = clamp(read('dem-em-master', 40));
+for (const id of Object.keys(levels)) levels[id] = Math.min(levels[id], clamp(memory[id]) || levels[id]);
+$('master').value = clamp(read('dem-em-master', 34));
 $('sleep').checked = read('dem-em-sleep', false) === true;
 
 function tell(key, extra = '') {

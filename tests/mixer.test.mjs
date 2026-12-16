@@ -26,9 +26,9 @@ test('all mixer controls and file messages have Vietnamese and English labels', 
 test('every preset references a sound and every recording has a credit', () => {
   const credits = read('AUDIO.md');
   const ids = new Set(sounds.map(s => s.id));
-  assert.equal(ids.size, 56);
+  assert.equal(ids.size, 59);
   assert.equal(sounds.length, ids.size);
-  assert.equal(sounds.filter(s => s.file).length, 44);
+  assert.equal(sounds.filter(s => s.file).length, 47);
   for (const [,mix] of presets) for (const id of Object.keys(mix)) assert.ok(ids.has(id),id);
   for (const { file } of sounds.filter(s => s.file)) {
     assert.ok(existsSync(new URL('../'+file, import.meta.url)), file);

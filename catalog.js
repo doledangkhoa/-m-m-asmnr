@@ -3,6 +3,7 @@
 // Stable IDs are also the keys in saved mixes. Labels are Vietnamese, then English.
 const recordings = {
   weather: {
+    drizzle: ['Mưa xa', 'Distant rain'],
     rain: ['Mưa nhẹ', 'Gentle rain'],
     window: ['Mưa bên cửa sổ', 'Window rain'],
     roof: ['Mưa trên mái tôn', 'Tin roof rain'],
@@ -15,6 +16,8 @@ const recordings = {
     snow: ['Tuyết rơi', 'Snowfall']
   },
   nature: {
+    swell: ['Sóng chậm', 'Slow surf'],
+    grove: ['Suối trong rừng', 'Woodland creek'],
     ocean: ['Sóng biển', 'Ocean waves'],
     wind: ['Gió qua cây', 'Wind in trees'],
     stream: ['Suối chảy', 'Flowing stream'],
@@ -83,17 +86,21 @@ const sounds = Object.entries(groups).flatMap(([group, entries]) =>
 );
 
 // Interleave categories to make the first screen useful even before filtering.
-const featured = ['rain', 'ocean', 'wind', 'fire', 'pages', 'piano', 'cat', 'japan', 'brown', 'stream', 'birds', 'bowl'];
+const featured = ['drizzle', 'swell', 'grove', 'brown', 'piano', 'fan', 'rain', 'ocean', 'wind', 'fire', 'pages', 'cat', 'japan', 'stream', 'birds', 'bowl'];
 const order = id => featured.includes(id) ? featured.indexOf(id) : featured.length;
 sounds.sort((a, b) => order(a.id) - order(b.id));
 
 const presets = [
-  [['Đêm mưa', 'Rainy night'], {rain:65, brown:25}],
-  [['Bên bờ biển', 'By the sea'], {ocean:65, wind:25}],
-  [['Giữa rừng', 'Forest retreat'], {stream:45, birds:20, wind:25}],
-  [['Góc ấm', 'Cozy corner'], {fire:60, brown:25, bowl:15}],
-  [['Tokyo ngày mưa', 'Rainy Tokyo'], {window:48, japan:23, piano:16}],
-  [['Rừng khuya', 'Midnight Forest'], {bamboo:44, crickets:15, village:20}],
-  [['Phòng ngủ ấm', 'Cozy Bedroom'], {cat:36, pages:18, fire:29}],
-  [['Biển đêm', 'Ocean Night'], {ocean:46, boat:22, pad:16}]
+  [['Mưa xa', 'Distant rain'], {drizzle:48, brown:12}],
+  [['Sóng chậm', 'Slow surf'], {swell:48, brown:10}],
+  [['Suối êm', 'Quiet creek'], {grove:42, drizzle:14}],
+  [['Phím đàn khuya', 'Night piano'], {piano:18, pad:12, drizzle:32}],
+  [['Đêm mưa', 'Rainy night'], {rain:24, drizzle:34, brown:12}],
+  [['Bên bờ biển', 'By the sea'], {ocean:30, wind:12, swell:24}],
+  [['Giữa rừng', 'Forest retreat'], {grove:35, birds:7, wind:18}],
+  [['Góc ấm', 'Cozy corner'], {fire:22, brown:30, bowl:7}],
+  [['Tokyo ngày mưa', 'Rainy Tokyo'], {drizzle:36, window:12, japan:10, piano:9}],
+  [['Rừng khuya', 'Midnight Forest'], {grove:32, bamboo:14, crickets:6, village:12}],
+  [['Phòng ngủ ấm', 'Cozy Bedroom'], {cat:22, fan:30, fire:14}],
+  [['Biển đêm', 'Ocean Night'], {swell:38, boat:12, pad:9}]
 ];

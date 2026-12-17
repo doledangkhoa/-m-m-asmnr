@@ -11,18 +11,24 @@
 3. Choose 15, 30, 45, 60, 90 or 120 minutes, or **No limit**. Press **Play sounds**. Pausing keeps the remaining time.
 4. Use **Save mix** to name a combination. Open **Saved** to load or delete it. You can undo the last deletion until you reload the page.
 
+### Listen for the foreground
+
+Each of the 20 presets brings a different sound forward. **Distant rain** has a fine patter, **Slow surf** swells and recedes, and **Quiet creek** follows individual eddies. **Night piano** pairs a low left-hand note with a quieter answering phrase over vinyl. **Midnight forest** brings insects and distant frogs forward instead of running water.
+
+The player lists the two highest volume settings first. Some close sounds sit slightly left or right in stereo, including the pages and pencil in **Midnight bookshop**. All layers remain audible in mono.
+
 ### Layered presets
 
 Choose **5–8 sounds** to browse eight fuller scenes. Switching groups leaves the current mix playing until you pick a preset. Each scene has a lead sound and quieter details. While playing, the mixer waits for the new lead before fading out the previous scene.
 
-| Sounds | Presets |
-| --- | --- |
-| 5 | Porch rain, Fireside cat |
-| 6 | Moonlit bay, Sleeper train |
-| 7 | Creekside tent, Midnight bookshop |
-| 8 | Misty valley, Seaside cabin |
+| Sounds | First scene | Second scene |
+| --- | --- | --- |
+| 5 | **Porch rain** — drops on fabric, leaves and distant chimes | **Fireside cat** — a close purr beside the fire |
+| 6 | **Moonlit bay** — harp runs over water against a hull | **Sleeper train** — paired wheel taps and a low carriage hum |
+| 7 | **Creekside tent** — rain on canvas, embers and insects | **Midnight bookshop** — page turns, pencil strokes and a clock |
+| 8 | **Misty valley** — bamboo flute over a distant waterfall | **Seaside cabin** — fingerpicked guitar, waves and fire |
 
-Try **Seaside cabin** and tap **Selected** to adjust the waves, wind, fire, window rain, cat, brown noise, piano and vinyl individually. Tap **Selected** again to add more sounds from the full library. The group sizes describe the presets only. Choose **2–4 sounds** to return to the original twelve presets.
+Try **Seaside cabin** and tap **Selected** to adjust all eight sounds individually. Tap **Selected** again to add sounds from the full library. The group sizes describe the presets only. Choose **2–4 sounds** to return to the twelve smaller presets.
 
 ### Tone and timing
 
@@ -90,4 +96,4 @@ node --test tests/mixer.test.mjs
 
 ## Deployment
 
-GitHub Pages serves the root of the `main` branch. All asset paths are relative so the site works under the repository subdirectory. When an app file changes, update `revision` in `sw.js` and the `?rev=` suffix for changed scripts and styles in `index.html`. Change the recording cache name in both `sw.js` and `offline.js` if you replace previously cached MP3s.
+GitHub Pages serves the root of the `main` branch. All asset paths are relative so the site works under the repository subdirectory. When an app file changes, update `revision` in `sw.js` and the `?rev=` suffix for changed scripts and styles in `index.html`, including worker imports if needed. Give replaced MP3s a new `?take=` value in `catalog.js` so listeners can update just those tracks.

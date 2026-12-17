@@ -34,6 +34,12 @@ function softenPeaks(buffer) {
   }
 }
 
+// Open on an audible gesture, rather than a long gap between events.
+// Other recordings can start anywhere in the first part of the loop.
+const opening = {pages:3, cat:4, swell:0, boat:3, birds:3, metro:1, chimes:4, pencil:9};
+const placement = {pages:-.21, pencil:.24, clock:.16, boat:-.16, birds:.14, bamboo:-.18,
+  fire:.19, chimes:-.22, cloth:-.14, vinyl:.13, frogs:.2, wind:-.11, window:.15};
+
 class Mixer {
   constructor(onState, onFailure) {
     this.onState = onState;
@@ -122,7 +128,7 @@ class Mixer {
     if (sound.group !== 'music' || typeof Worker === 'undefined') return synthesize(this.ctx, sound);
     let worker;
     try {
-      worker = new Worker('synth-worker.js');
+      worker = new Worker('synth-worker.js?rev=night-scenes');
       const result = await new Promise((resolve, reject) => {
         signal.addEventListener('abort', () => resolve(null), {once:true});
         worker.onmessage = event => resolve(event.data);
@@ -163,9 +169,15 @@ class Mixer {
     track.source = source;
     track.gain = this.ctx.createGain();
     track.gain.gain.value = 0;
-    source.connect(track.gain).connect(this.bus);
+    if (placement[sound.id] && this.ctx.createStereoPanner) {
+      const pan = this.ctx.createStereoPanner();
+      pan.pan.value = placement[sound.id];
+      source.connect(pan).connect(track.gain);
+    } else source.connect(track.gain);
+    track.gain.connect(this.bus);
     this.volume(track, .65);
-    source.start(0, sound.file ? Math.random() * buffer.duration * .6 : 0);
+    const offset = opening[sound.id] ?? Math.random() * buffer.duration * .6;
+    source.start(0, sound.file && offset < buffer.duration ? offset : 0);
     this.onState('ready', sound.id);
   }
 

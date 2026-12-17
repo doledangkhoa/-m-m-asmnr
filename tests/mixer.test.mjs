@@ -32,8 +32,21 @@ test('every preset references a sound and every recording has a credit', () => {
   for (const [,mix] of presets) for (const id of Object.keys(mix)) assert.ok(ids.has(id),id);
   for (const { file } of sounds.filter(s => s.file)) {
     assert.ok(existsSync(new URL('../'+file, import.meta.url)), file);
-    assert.ok(credits.includes('('+file+')'), file);
+    assert.ok(credits.includes('('+file.split('?')[0]+')'), file);
   }
+});
+
+test('the twenty presets have distinct foregrounds and no repeated pair of main sounds', () => {
+  const leads = new Set(), pairs = new Set();
+  for (const [[,title], mix] of presets) {
+    const [lead, second] = Object.keys(mix).sort((a,b) => mix[b]-mix[a]);
+    assert.ok(mix[lead] > mix[second],title);
+    leads.add(lead);
+    pairs.add([lead,second].sort().join('/'));
+  }
+  assert.equal(presets.length,20);
+  assert.equal(leads.size,presets.length);
+  assert.equal(pairs.size,presets.length);
 });
 
 test('each size from five to eight has two mixes with a distinct lead and restrained levels', () => {
@@ -71,6 +84,38 @@ test('offline installation requests the root page and scripts under the same rev
   for (const path of ['index.html', 'catalog.js', 'language.js', 'app.js', 'style.css']) {
     assert.ok(urls.some(url => url.href === scope + path + '?rev=' + rev), path);
   }
+});
+
+test('a remastered track updates online and can fall back to the earlier take offline', async () => {
+  const scope = 'https://example.org/mixer/';
+  const handlers = {};
+  let online = false;
+  const saved = new Map();
+  const cache = {
+    match(req, opts) { return saved.get(opts.ignoreSearch ? req.url.split('?')[0] : req.url); },
+    put(req, value) { saved.set(req.url, value); }
+  };
+  vm.runInNewContext(read('sw.js'), {
+    self: {registration:{scope}, addEventListener:(name,fn) => { handlers[name] = fn; }},
+    caches:{open:async () => cache},
+    fetch:async () => {
+      if (!online) throw Error('offline');
+      return new Response('new recording');
+    }
+  });
+  const file = sounds.find(s => s.id === 'cat').file;
+  const request = new Request(scope + file);
+  saved.set(request.url.split('?')[0], new Response('older recording'));
+  const play = async () => {
+    let result;
+    handlers.fetch({request,respondWith:promise => { result = promise; }});
+    return (await result).text();
+  };
+  assert.equal(await play(), 'older recording');
+  online = true;
+  assert.equal(await play(), 'new recording');
+  online = false;
+  assert.equal(await play(), 'new recording');
 });
 
 test('sleep and standard timers fade to silence at the deadline', () => {

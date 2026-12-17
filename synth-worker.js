@@ -1,6 +1,6 @@
 'use strict';
 
-importScripts('synth.js');
+importScripts('synth.js?rev=night-scenes');
 
 // Workers cannot construct AudioContexts. Render directly into transferable PCM arrays.
 self.onmessage = ({data:sound}) => {

@@ -42,7 +42,8 @@
       for (const sound of clips) {
         if (await cache.match(sound.file)) continue;
         const response = await fetch(sound.file, {signal:AbortSignal.timeout(45000)});
-        if (!response.ok) throw Error('Download failed');
+        if (!response.ok || response.url !== new URL(sound.file, document.baseURI).href)
+          throw Error('Recording update unavailable');
         if (!await cache.match(sound.file)) await cache.put(sound.file, response);
         count++;
         render();

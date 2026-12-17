@@ -81,8 +81,13 @@ const generated = {
 };
 
 const groups = { ...recordings, ...generated };
+// Only these recordings changed. Keep the rest of the downloaded library.
+const remastered = new Set(['drizzle','swell','grove','cat','fire','japan','metro']);
 const sounds = Object.entries(groups).flatMap(([group, entries]) =>
-  Object.entries(entries).map(([id, names]) => ({id, names, group, file: recordings[group] ? 'audio/' + id + '.mp3' : null}))
+  Object.entries(entries).map(([id, names]) => ({
+    id, names, group,
+    file: recordings[group] ? 'audio/' + id + '.mp3' + (remastered.has(id) ? '?take=night' : '') : null
+  }))
 );
 
 // Interleave categories to make the first screen useful even before filtering.
@@ -90,28 +95,28 @@ const featured = ['drizzle', 'swell', 'grove', 'brown', 'piano', 'fan', 'rain', 
 const order = id => featured.includes(id) ? featured.indexOf(id) : featured.length;
 sounds.sort((a, b) => order(a.id) - order(b.id));
 
+// Start each scene with a different foreground. The second sound is its
+// counterpoint, so even the two wave scenes have different rhythms.
 const presets = [
-  [['Mưa xa', 'Distant rain'], {drizzle:48, brown:12}],
-  [['Sóng chậm', 'Slow surf'], {swell:48, brown:10}],
-  [['Suối êm', 'Quiet creek'], {grove:42, drizzle:14}],
-  [['Phím đàn khuya', 'Night piano'], {piano:18, pad:12, drizzle:32}],
-  [['Đêm mưa', 'Rainy night'], {rain:24, drizzle:34, brown:12}],
-  [['Bên bờ biển', 'By the sea'], {ocean:30, wind:12, swell:24}],
-  [['Giữa rừng', 'Forest retreat'], {grove:35, birds:7, wind:18}],
-  [['Góc ấm', 'Cozy corner'], {fire:22, brown:30, bowl:7}],
-  [['Tokyo ngày mưa', 'Rainy Tokyo'], {drizzle:36, window:12, japan:10, piano:9}],
-  [['Rừng khuya', 'Midnight Forest'], {grove:32, bamboo:14, crickets:6, village:12}],
-  [['Phòng ngủ ấm', 'Cozy Bedroom'], {cat:22, fan:30, fire:14}],
-  [['Biển đêm', 'Ocean Night'], {swell:38, boat:12, pad:9}],
+  [['Mưa xa', 'Distant rain'], {drizzle:43, brown:11}],
+  [['Sóng chậm', 'Slow surf'], {swell:44, wind:8}],
+  [['Suối êm', 'Quiet creek'], {grove:38, bamboo:15}],
+  [['Phím đàn khuya', 'Night piano'], {piano:39, vinyl:15, pad:11}],
+  [['Đêm mưa', 'Rainy night'], {window:34, thunder:17, roof:11}],
+  [['Bên bờ biển', 'By the sea'], {boat:35, ocean:18, bubbles:8}],
+  [['Giữa rừng', 'Forest retreat'], {birds:25, wind:21, bamboo:16}],
+  [['Góc ấm', 'Cozy corner'], {fire:34, bowl:18, brown:10}],
+  [['Tokyo ngày mưa', 'Rainy Tokyo'], {japan:37, cafe:18, city:12, keyboard:7}],
+  [['Rừng khuya', 'Midnight Forest'], {crickets:25, village:21, leaves:13, frogs:6}],
+  [['Phòng ngủ ấm', 'Cozy Bedroom'], {fan:29, box:22, cloth:7}],
+  [['Biển đêm', 'Ocean Night'], {water:31, drone:19, swell:12}],
 
-  // A steady foreground with quieter details. Keep the combined levels close
-  // to the smaller mixes, even when the scene contains eight sounds.
-  [['Mưa hiên nhà', 'Porch rain'], {drizzle:40, leaves:17, wind:12, window:9, brown:9}],
-  [['Mèo bên lò sưởi', 'Fireside cat'], {cat:32, fire:20, snow:16, fan:11, cloth:6}],
-  [['Vịnh trăng', 'Moonlit bay'], {swell:38, boat:16, water:13, brown:10, pad:8, chimes:4}],
-  [['Chuyến tàu khuya', 'Sleeper train'], {metro:34, city:19, window:12, ac:10, piano:8, vinyl:5}],
-  [['Lều bên suối', 'Creekside tent'], {tent:32, stream:21, wind:13, bamboo:9, brown:8, crickets:5, frogs:4}],
-  [['Tiệm sách đêm', 'Midnight bookshop'], {rain:34, library:18, cat:13, pages:9, guitar:8, pencil:6, cloth:5}],
-  [['Thung lũng sương', 'Misty valley'], {grove:34, leaves:18, village:12, bamboo:10, drone:8, crickets:6, drops:5, frogs:4}],
-  [['Nhà gỗ ven biển', 'Seaside cabin'], {ocean:33, wind:17, fire:13, window:10, cat:9, brown:7, piano:6, vinyl:4}]
+  [['Mưa hiên nhà', 'Porch rain'], {umbrella:33, leaves:20, chimes:10, village:7, wind:6}],
+  [['Mèo bên lò sưởi', 'Fireside cat'], {cat:33, fire:15, cloth:11, snow:9, fan:6}],
+  [['Vịnh trăng', 'Moonlit bay'], {harp:37, boat:16, pad:13, water:10, bubbles:7, wind:6}],
+  [['Chuyến tàu khuya', 'Sleeper train'], {metro:37, ac:13, vinyl:10, window:8, pages:5, cloth:4}],
+  [['Lều bên suối', 'Creekside tent'], {tent:21, fire:18, crickets:14, stream:13, bamboo:10, drops:7, frogs:4}],
+  [['Tiệm sách đêm', 'Midnight bookshop'], {pages:29, pencil:23, library:13, clock:8, vinyl:8, cloth:7, cafe:6}],
+  [['Thung lũng sương', 'Misty valley'], {flute:32, bamboo:17, pad:16, falls:11, village:8, birds:6, drops:5, wind:4}],
+  [['Nhà gỗ ven biển', 'Seaside cabin'], {guitar:36, ocean:15, fire:13, vinyl:10, cat:9, window:6, wind:5, cloth:4}]
 ];

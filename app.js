@@ -140,7 +140,7 @@ function applyMix(next) {
 }
 
 function refresh() {
-  const active = selected();
+  const active = selected().sort((a,b) => levels[b.id] - levels[a.id]);
   const names = active.map(s => localize(s.names));
   if (mixer.file) names.push(t('file'));
   if (!names.length && (playing || busy)) pause(true);
@@ -160,7 +160,7 @@ function refresh() {
   }
   markPreset();
   if ($('category').value === 'selected') filterSounds();
-  document.dispatchEvent(new CustomEvent('scenechange', {detail:active.slice().sort((a,b) => levels[b.id] - levels[a.id])[0]}));
+  document.dispatchEvent(new CustomEvent('scenechange', {detail:active[0]}));
 }
 
 function trackState(state, id) {

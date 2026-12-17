@@ -2,7 +2,7 @@
 
 // Cache names include the project path. Other Pages sites can share this origin.
 const prefix = 'dem-em:' + self.registration.scope;
-const revision = 'layered-mixer';
+const revision = 'night-scenes';
 const shell = prefix + 'shell-' + revision;
 const recordings = prefix + 'recordings';
 const files = [
@@ -42,9 +42,16 @@ self.addEventListener('fetch', event => {
   if (!clip && !files.includes(path)) return;
   event.respondWith((async () => {
     const cache = await caches.open(clip ? recordings : shell);
-    const hit = await cache.match(request, {ignoreSearch:true});
+    const hit = await cache.match(request, {ignoreSearch:!clip});
     if (hit) return hit;
-    const result = await fetch(request);
+    let result;
+    try { result = await fetch(request); }
+    catch (error) {
+      // An older recording is still usable offline until the new take arrives.
+      const previous = clip && await cache.match(request, {ignoreSearch:true});
+      if (previous) return previous;
+      throw error;
+    }
     if (result.ok) {
       try { await cache.put(request, result.clone()); } catch { /* Playback still works if storage is full. */ }
     }

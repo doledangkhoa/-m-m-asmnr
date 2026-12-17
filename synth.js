@@ -1,5 +1,32 @@
 'use strict';
 
+// A short pick excitation circulates through a lossy string. The fractional
+// delay corrects for the half-sample delay of the two-point average.
+function pluck(frequency, rate, harp) {
+  const period = rate / frequency - .5;
+  const delay = Math.floor(period);
+  const fraction = period - delay;
+  const line = new Float32Array(delay + 1);
+  const loss = Math.exp(-1 / (frequency * (harp ? 2.6 : 1.45)));
+  const pick = harp ? .33 : .19;
+  let sum = 0;
+  for (let i = 0; i < line.length; i++) {
+    const x = i / line.length;
+    line[i] = Math.min(x/pick, (1-x)/(1-pick)) + .08 * (Math.random()-.5);
+    sum += line[i];
+  }
+  for (let i = 0; i < line.length; i++) line[i] = 2 * (line[i]-sum/line.length);
+  let head = 0, last = line.at(-1);
+  return () => {
+    const next = (head + 1) % line.length;
+    const v = line[head]*fraction + line[next]*(1-fraction);
+    line[head] = loss * (v+last) * .5;
+    head = next;
+    last = v;
+    return v;
+  };
+}
+
 // Generate only the requested sound. Musical phrases vary with each new session.
 function synthesize(context, sound) {
   const rate = 24000;
@@ -27,38 +54,85 @@ function synthesize(context, sound) {
 
   // Fundamental frequency, attack, decay, partials (frequency ratio and level).
   const instruments = {
-    piano: [196, .095, 2.55, [[2.002,.24],[3.006,.08],[4.01,.025]]],
-    guitar: [146.83, .052, 1.8, [[2,.38],[3,.17],[5,.07],[7,.02]]],
+    piano: [196, .011, 2.3, [[1.002,.36],[2.001,.62],[3.004,.29],[4.01,.18],[5.02,.12],[6.04,.07]]],
+    guitar: [146.83, .009, 1.95, []],
     box: [392, .078, 1.65, [[2.76,.095],[5.4,.018]]],
-    harp: [196, .1, 2.2, [[2,.19],[3,.12],[4,.045]]],
+    harp: [261.63, .013, 2.25, []],
     bowl: [220, .14, 3.8, [[2.52,.33],[4.04,.14],[1.007,.35]]],
     pad: [98, 2.6, 5.2, [[1.003,.42],[1.5,.17],[2,.09]]],
-    flute: [293.66, .7, 2.1, [[2,.1],[3,.025]]],
+    flute: [293.66, .49, 2.1, [[2,.16],[3,.057]]],
     drone: [98, 2.3, 5.6, [[1.005,.44],[1.5,.35],[3,.09]]]
   };
   const [base, attack, decay, partials] = instruments[id];
-  const steps = id === 'pad' ? [0,7,0,12] : [0,4,7,9,7,4,2,0,7,12,9,7];
+  // Each instrument has its own phrasing. Events contain semitones above
+  // the base, time until the next note in seconds and relative strength.
+  const phrase = {
+    piano: [
+      [-12,.21,.54],[7,1.8,.82],[4,2.6,.65],[2,4.7,.58],
+      [-17,.17,.5],[0,2.3,.8],[4,1.4,.53],[7,4.4,.63],
+      [-15,.32,.55],[9,2.6,.68],[7,1.5,.58],[4,5,.57],
+      [-12,.23,.48],[2,2.8,.67],[0,5.8,.63]
+    ],
+    guitar: [
+      [0,.55,.78],[7,.58,.52],[12,1.22,.48],[16,3.35,.46],
+      [-5,.52,.81],[7,.62,.52],[11,1.8,.46],[14,3.6,.38],
+      [-3,.7,.73],[4,.68,.52],[7,1.29,.55],[12,3.25,.47]
+    ],
+    harp: [
+      [0,.38,.6],[7,.42,.64],[12,.63,.5],[16,4.9,.39],
+      [14,.7,.48],[9,.6,.51],[4,5.5,.62],[2,.39,.51],[7,.57,.57],[14,5.6,.42]
+    ],
+    box: [[7,1.4,.8],[12,2.8,.54],[9,1.35,.6],[4,4.2,.56],[2,2.8,.64],[0,5.6,.65]],
+    flute: [[0,4.8,.9],[2,2.9,.6],[7,6.5,.73],[5,4.2,.63],[2,7.4,.77]],
+    bowl: [[0,12,.9],[0,16,.67],[0,13,.76]],
+    pad: [[0,4,.72],[7,5,.56],[12,5,.43],[4,5,.53],[7,4,.56],[2,6,.45]],
+    drone: [[0,7,.85],[0,8,.74],[0,6,.68]]
+  }[id];
   let position = 0;
   for (let start = .02; start < buffer.duration; ) {
-    const step = ['bowl','drone'].includes(id) ? 0 : steps[position];
+    const [step, spacing, strength] = phrase[position];
     const frequency = base * 2 ** (step / 12);
+    const string = id === 'guitar' || id === 'harp' ? pluck(frequency,rate,id === 'harp') : null;
     const pan = .28 * (Math.random() - .5);
     const first = Math.floor(start * rate);
     const length = Math.min(buffer.length - first, Math.floor(rate * (attack + 5 * decay)));
     for (let i = 0; i < length; i++) {
       const t = i / rate;
       const rise = Math.min(1,t / attack);
+      if (string) {
+        const body = id === 'guitar' ? .29 * Math.sin(tau*103*t) * Math.exp(-12*t) : 0;
+        const sample = .16 * strength * rise * (string() + body);
+        left[first+i] += sample * (1-pan);
+        right[first+i] += sample * (1+pan);
+        continue;
+      }
       const env = rise * rise * (3-2*rise) * Math.exp(-Math.max(0,t - attack) / decay);
-      const phase = tau * frequency * t + (id === 'flute' ? .13 * Math.sin(27 * t) : 0);
+      const phase = tau * frequency * t + (id === 'flute'
+        ? .28 * Math.sin(26 * t) * rise + 1.8 * Math.exp(-6*t) : 0);
       let val = Math.sin(phase);
-      for (const [ratio, weight] of partials) val += weight * env * Math.sin(phase * ratio);
-      const sample = .095 * env * val;
+      if (id === 'flute') val += .075 * (Math.random() - .5);
+      if (id === 'piano') {
+        // The hammer excites upper partials that fade faster than the strings.
+        val *= .61 + .39 * Math.exp(-6*t);
+        val += .13 * (Math.random()-.5) * Math.exp(-34*t);
+        for (const [ratio, weight] of partials)
+          val += weight * Math.exp(-t*(ratio-1)*.95) * Math.sin(phase*ratio);
+      } else {
+        for (const [ratio, weight] of partials) val += weight * env * Math.sin(phase * ratio);
+      }
+      const sample = .104 * strength * env * val;
       left[first+i] += sample * (1 - pan);
       right[first+i] += sample * (1 + pan);
     }
-    position = (position + 1) % steps.length;
-    const spacing = {bowl:14, drone:8, pad:8, flute:6, guitar:3.4, harp:3}[id] || 4.6;
-    start += spacing * (.95 + Math.random() * .28);
+    position = (position + 1) % phrase.length;
+    start += spacing * (.95 + Math.random() * .12);
+  }
+  if (['piano','harp','guitar'].includes(id)) {
+    const depth = id === 'harp' ? .31 : .17;
+    for (let i = 0; i < buffer.length; i++) {
+      if (i >= 1751) left[i] += depth*right[i-1751];
+      if (i >= 2341) right[i] += depth*left[i-2341];
+    }
   }
   return buffer;
 }

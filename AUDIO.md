@@ -8,9 +8,11 @@ These three stereo tracks use overlapping sections of the credited recordings. S
 
 | Track | Duration | Source clips |
 | --- | --- | --- |
-| [Distant rain](audio/drizzle.mp3) | 1m 52s | tent.mp3, city.mp3, rain.mp3 |
-| [Slow surf](audio/swell.mp3) | 2m 01s | ocean.mp3, wind.mp3 |
-| [Woodland creek](audio/grove.mp3) | 2m 08s | wind.mp3, stream.mp3, tent.mp3 |
+| [Distant rain](audio/drizzle.mp3) | 1m 52s | rain.mp3, city.mp3, umbrella.mp3, leaves.mp3 |
+| [Slow surf](audio/swell.mp3) | 2m 01s | Two sections of ocean.mp3 with separate envelopes for the swell and the receding foam |
+| [Woodland creek](audio/grove.mp3) | 2m 08s | stream.mp3, boat.mp3, water.mp3 |
+
+The cat and Japanese train recordings use shorter passages to keep background speech out of the foreground. The fireplace combines softened crackles with filtered noise. The train carriage adds a synthesized pattern of paired wheel impacts. The table below credits the original sources for these edits.
 
 ## Original recordings
 

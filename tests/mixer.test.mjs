@@ -36,7 +36,7 @@ test('every preset references a sound and every recording has a credit', () => {
   }
 });
 
-test('the twenty presets have distinct foregrounds and no repeated pair of main sounds', () => {
+test('the presets have distinct foregrounds and no repeated pair of main sounds', () => {
   const leads = new Set(), pairs = new Set();
   for (const [[,title], mix] of presets) {
     const [lead, second] = Object.keys(mix).sort((a,b) => mix[b]-mix[a]);
@@ -44,7 +44,7 @@ test('the twenty presets have distinct foregrounds and no repeated pair of main 
     leads.add(lead);
     pairs.add([lead,second].sort().join('/'));
   }
-  assert.equal(presets.length,20);
+  assert.equal(presets.length,22);
   assert.equal(leads.size,presets.length);
   assert.equal(pairs.size,presets.length);
 });
@@ -202,6 +202,21 @@ test('a quick switch cancels stale downloads and holds the old sound for the lat
   await new Promise(resolve => setImmediate(resolve));
   assert.ok(!mixer.tracks.has('rain'));
   assert.equal(mixer.tracks.size, 5);
+});
+
+test('two quiet scenes use different sustained leads and optional backgrounds', () => {
+  for (const [title,id] of [['Stillwater dusk','pad'],['Before dawn','drone']]) {
+    const [,mix] = presets.find(([[,en]]) => en === title);
+    assert.equal(Object.keys(mix).sort((a,b) => mix[b]-mix[a])[0], id);
+    assert.ok(Object.values(mix).reduce((a,b) => a+b,0) < 50);
+    assert.ok(Object.keys(mix).every(key => !['white','pink','brown','thunder','clock','whisper'].includes(key)));
+  }
+});
+
+test('matching stereo tones do not swell at the loop crossfade', () => {
+  const data = [new Float32Array(1000).fill(.2), new Float32Array(1000).fill(.1)];
+  assert.equal(blendSeam({length:1000,sampleRate:100,numberOfChannels:2,getChannelData:i=>data[i]}),1);
+  for (const channel of data) assert.ok(channel.every(x => Math.abs(x-channel[0]) < 1e-6));
 });
 
 test('the generated stereo buffers contain audio and a continuous loop boundary', () => {

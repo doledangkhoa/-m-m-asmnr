@@ -54,10 +54,10 @@ function synthesize(context, sound) {
 
   // Fundamental frequency, attack, decay, partials (frequency ratio and level).
   const instruments = {
-    piano: [196, .011, 2.3, [[1.002,.36],[2.001,.62],[3.004,.29],[4.01,.18],[5.02,.12],[6.04,.07]]],
-    guitar: [146.83, .009, 1.95, []],
+    piano: [196, .036, 2.3, [[1.002,.36],[2.001,.62],[3.004,.29],[4.01,.18],[5.02,.12],[6.04,.07]]],
+    guitar: [146.83, .029, 1.95, []],
     box: [392, .078, 1.65, [[2.76,.095],[5.4,.018]]],
-    harp: [261.63, .013, 2.25, []],
+    harp: [261.63, .038, 2.25, []],
     bowl: [220, .14, 3.8, [[2.52,.33],[4.04,.14],[1.007,.35]]],
     pad: [98, 2.6, 5.2, [[1.003,.42],[1.5,.17],[2,.09]]],
     flute: [293.66, .49, 2.1, [[2,.16],[3,.057]]],
@@ -101,7 +101,8 @@ function synthesize(context, sound) {
       const rise = Math.min(1,t / attack);
       if (string) {
         const body = id === 'guitar' ? .29 * Math.sin(tau*103*t) * Math.exp(-12*t) : 0;
-        const sample = .16 * strength * rise * (string() + body);
+        const attackCurve = rise * rise * (3 - 2 * rise);
+        const sample = .16 * strength * attackCurve * (string() + body);
         left[first+i] += sample * (1-pan);
         right[first+i] += sample * (1+pan);
         continue;
@@ -125,7 +126,9 @@ function synthesize(context, sound) {
       right[first+i] += sample * (1 + pan);
     }
     position = (position + 1) % phrase.length;
-    start += spacing * (.95 + Math.random() * .12);
+    // Leave air between individual picks; keep the original melody and rests.
+    const roundedSpacing = string ? Math.max(.62, spacing) : spacing;
+    start += roundedSpacing * (.98 + Math.random() * .06);
   }
   if (['piano','harp','guitar'].includes(id)) {
     const depth = id === 'harp' ? .31 : .17;
@@ -140,12 +143,25 @@ function synthesize(context, sound) {
 // The tail finishes on the sample immediately preceding loopStart.
 function blendSeam(buffer) {
   const size = Math.floor(Math.min(buffer.sampleRate * 2, buffer.length / 10));
+  if (!size) return 0;
+  const end = buffer.length - size;
+  // Use one stereo-linked estimate for the whole join. Equal-power weights
+  // suit unrelated ambience but would swell by ~3 dB on matching drones.
+  let dot = 0, headEnergy = 0, tailEnergy = 0;
   for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
     const samples = buffer.getChannelData(ch);
-    const end = samples.length - size;
+    for (let i = 0; i < size; i++) {
+      const a = samples[end+i], b = samples[i];
+      dot += a*b; headEnergy += b*b; tailEnergy += a*a;
+    }
+  }
+  const rho = Math.max(0, Math.min(1, dot / (Math.sqrt(headEnergy*tailEnergy) || 1)));
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+    const samples = buffer.getChannelData(ch);
     for (let i = 0; i < size; i++) {
       const p = i / size * Math.PI / 2;
-      samples[end+i] = samples[end+i] * Math.cos(p) + samples[i] * Math.sin(p);
+      const a = Math.cos(p), b = Math.sin(p);
+      samples[end+i] = (samples[end+i]*a + samples[i]*b) / Math.sqrt(1 + 2*rho*a*b);
     }
   }
   return size / buffer.sampleRate;

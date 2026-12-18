@@ -128,7 +128,7 @@ class Mixer {
     if (sound.group !== 'music' || typeof Worker === 'undefined') return synthesize(this.ctx, sound);
     let worker;
     try {
-      worker = new Worker('synth-worker.js?rev=night-scenes');
+      worker = new Worker('synth-worker.js?rev=stillwater-dusk');
       const result = await new Promise((resolve, reject) => {
         signal.addEventListener('abort', () => resolve(null), {once:true});
         worker.onmessage = event => resolve(event.data);

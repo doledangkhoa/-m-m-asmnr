@@ -14,6 +14,10 @@ These three stereo tracks use overlapping sections of the credited recordings. S
 
 The cat and Japanese train recordings use shorter passages to keep background speech out of the foreground. The fireplace combines softened crackles with filtered noise. The train carriage adds a synthesized pattern of paired wheel impacts. The table below credits the original sources for these edits.
 
+## Gentle articulation and loop joins
+
+Piano, guitar and harp use rounded attacks. Short harp and guitar picks are spaced at least roughly six tenths of a second apart, with small timing variation. The mixer measures overlap correlation across both channels so a repeating, in-phase tone does not swell at the loop boundary. Unrelated ambience keeps its equal-power crossfade. No new external recordings are used.
+
 ## Original recordings
 
 The noise generators, fan, singing bowl and musical instruments are synthesized locally in the browser. They use no third-party samples.

@@ -6,16 +6,18 @@
 
 ## Start listening
 
-1. Press **Play sounds** to start with **Distant rain** and a little brown noise. Browse 20 presets by sound count or search the library in either language. Vietnamese search also works without diacritics.
+1. Press **Play sounds** to start with **Distant rain** and a little brown noise. Browse 22 presets by sound count or search the library in either language. Vietnamese search also works without diacritics.
 2. Adjust each slider and start with a low master volume. Tap a sound to mute it and tap again to restore its last level. **Selected** shows just the active library sounds.
 3. Choose 15, 30, 45, 60, 90 or 120 minutes, or **No limit**. Press **Play sounds**. Pausing keeps the remaining time.
 4. Use **Save mix** to name a combination. Open **Saved** to load or delete it. You can undo the last deletion until you reload the page.
 
 ### Listen for the foreground
 
-Each of the 20 presets brings a different sound forward. **Distant rain** has a fine patter, **Slow surf** swells and recedes, and **Quiet creek** follows individual eddies. **Night piano** pairs a low left-hand note with a quieter answering phrase over vinyl. **Midnight forest** brings insects and distant frogs forward instead of running water.
+Each of the 22 presets brings a different sound forward. **Distant rain** has a fine patter, **Slow surf** swells and recedes, and **Quiet creek** follows individual eddies. **Night piano** pairs a low left-hand note with a quieter answering phrase over vinyl. **Midnight forest** brings insects and distant frogs forward instead of running water.
 
 The player lists the two highest volume settings first. Some close sounds sit slightly left or right in stereo, including the pages and pencil in **Midnight bookshop**. All layers remain audible in mono.
+
+Two new quiet mixes avoid percussion and foreground speech. **Stillwater dusk** floats a soft sustained chord over water against a hull and a trace of snowfall. **Before dawn** uses a low drone, a bamboo grove and a distant creek. These are listening options, not a treatment or a promise of falling asleep sooner.
 
 ### Layered presets
 
@@ -28,7 +30,7 @@ Choose **5–8 sounds** to browse eight fuller scenes. Switching groups leaves t
 | 7 | **Creekside tent** — rain on canvas, embers and insects | **Midnight bookshop** — page turns, pencil strokes and a clock |
 | 8 | **Misty valley** — bamboo flute over a distant waterfall | **Seaside cabin** — fingerpicked guitar, waves and fire |
 
-Try **Seaside cabin** and tap **Selected** to adjust all eight sounds individually. Tap **Selected** again to add sounds from the full library. The group sizes describe the presets only. Choose **2–4 sounds** to return to the twelve smaller presets.
+Try **Seaside cabin** and tap **Selected** to adjust all eight sounds individually. Tap **Selected** again to add sounds from the full library. The group sizes describe the presets only. Choose **2–4 sounds** to return to the fourteen smaller presets.
 
 ### Tone and timing
 

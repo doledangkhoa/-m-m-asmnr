@@ -118,5 +118,7 @@ const presets = [
   [['Lều bên suối', 'Creekside tent'], {tent:21, fire:18, crickets:14, stream:13, bamboo:10, drops:7, frogs:4}],
   [['Tiệm sách đêm', 'Midnight bookshop'], {pages:29, pencil:23, library:13, clock:8, vinyl:8, cloth:7, cafe:6}],
   [['Thung lũng sương', 'Misty valley'], {flute:32, bamboo:17, pad:16, falls:11, village:8, birds:6, drops:5, wind:4}],
-  [['Nhà gỗ ven biển', 'Seaside cabin'], {guitar:36, ocean:15, fire:13, vinyl:10, cat:9, window:6, wind:5, cloth:4}]
+  [['Nhà gỗ ven biển', 'Seaside cabin'], {guitar:36, ocean:15, fire:13, vinyl:10, cat:9, window:6, wind:5, cloth:4}],
+  [['Sương trên mặt hồ', 'Stillwater dusk'], {pad:31, boat:11, snow:5}],
+  [['Trước lúc bình minh', 'Before dawn'], {drone:28, bamboo:10, grove:5}]
 ];

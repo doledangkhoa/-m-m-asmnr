@@ -6,17 +6,17 @@
   <meta name="theme-color" content="#101e25">
   <meta name="description" content="Phối 59 âm thanh ASMR, thiên nhiên và nhạc nhẹ. Lưu bản phối yêu thích và hẹn giờ ngủ cùng Đêm êm.">
   <title>Đêm êm — Một chút bình yên trước giấc ngủ</title>
-  <link rel="stylesheet" href="style.css?rev=stillwater-dusk">
+  <link rel="stylesheet" href="style.css?rev=phone-speaker">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <script defer src="catalog.js?rev=stillwater-dusk"></script>
-  <script defer src="synth.js?rev=stillwater-dusk"></script>
-  <script defer src="audio.js?rev=stillwater-dusk"></script>
-  <script defer src="language.js?rev=stillwater-dusk"></script>
-  <script defer src="app.js?rev=stillwater-dusk"></script>
+  <script defer src="catalog.js?rev=phone-speaker"></script>
+  <script defer src="synth.js?rev=phone-speaker"></script>
+  <script defer src="audio.js?rev=phone-speaker"></script>
+  <script defer src="language.js?rev=phone-speaker"></script>
+  <script defer src="app.js?rev=phone-speaker"></script>
   <script defer src="scene.js"></script>
-  <script defer src="offline.js?rev=stillwater-dusk"></script>
+  <script defer src="offline.js?rev=phone-speaker"></script>
 </head>
 <body>
   <header>
@@ -33,6 +33,13 @@
       <p><span data-text="intro"></span><br><span data-text="invite"></span></p>
       <canvas id="scene" width="840" height="392" aria-hidden="true"></canvas>
       <div class="timer-panel">
+        <div class="speaker-row">
+          <label class="sleep" for="speaker">
+            <span data-text="speaker"></span>
+            <input id="speaker" type="checkbox" role="switch" autocomplete="off" aria-describedby="speaker-help">
+          </label>
+          <p id="speaker-help" data-text="speakerHelp"></p>
+        </div>
         <label class="tone" for="softness">
           <span data-text="softness"></span>
           <input id="softness" type="range" min="0" max="100" value="65">
@@ -107,8 +114,8 @@
     </div>
     <button id="play" class="play-button"></button>
     <div class="master">
-      <label for="master"><span data-text="master"></span><output id="master-value">40%</output></label>
-      <input id="master" type="range" min="0" max="100" value="40">
+      <label for="master"><span id="master-label" data-text="master"></span><output id="master-value">34%</output></label>
+      <input id="master" type="range" min="0" max="100" value="34">
     </div>
     <div class="remaining"><span data-text="remaining"></span><output id="remaining" role="timer"></output></div>
   </footer>

@@ -6,8 +6,8 @@ import vm from 'node:vm';
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 const ui = read('index.html');
 const source = ['language.js', 'catalog.js', 'audio.js', 'synth.js'].map(read).join('\n');
-const { sounds, presets, labels, languages, Mixer, synthesize, blendSeam, softenPeaks } = vm.runInNewContext(
-  source + '\n({sounds, presets, labels, languages, Mixer, synthesize, blendSeam, softenPeaks})',
+const { sounds, presets, labels, languages, Mixer, synthesize, blendSeam, softenPeaks, speakerCurve } = vm.runInNewContext(
+  source + '\n({sounds, presets, labels, languages, Mixer, synthesize, blendSeam, softenPeaks, speakerCurve})',
   { Math }
 );
 
@@ -145,6 +145,46 @@ test('a sudden splash is reduced on both channels without raising the quiet part
   assert.ok(left[24000] < .17);
   assert.equal(left.at(-1),original.at(-1));
   assert.ok(left.every((v,i) => v <= original[i] && right[i] === v * .5));
+});
+
+test('phone speaker boost lifts quiet signals without adding DC or hard clipping', () => {
+  const curve = speakerCurve();
+  const middle = (curve.length-1)/2;
+  assert.equal(curve[middle],0);
+  assert.equal(curve[middle + middle/16],.25);
+  assert.ok(curve.at(-1) > .85 && curve.at(-1) < .91);
+  for (let i = 1; i < curve.length; i++) {
+    assert.ok(curve[i] >= curve[i-1]);
+    assert.ok(Math.abs(curve[i]+curve[curve.length-1-i]) < 1e-6);
+  }
+});
+
+test('speaker boost is opt-in and crossfades back to normal without changing master level', () => {
+  const mixer = new Mixer();
+  assert.equal(mixer.speakerBoost,false);
+  assert.match(ui, /id="speaker"[^>]+role="switch"/);
+  assert.ok(labels.boostedMaster && labels.speakerReset);
+  mixer.setSpeakerBoost(true);
+  assert.equal(mixer.speakerBoost,true);
+  const changes = [];
+  function node() {
+    return {frequency:{},Q:{},gain:{
+      value:1, cancelScheduledValues(){}, setValueAtTime(){},
+      linearRampToValueAtTime:(...args)=>changes.push(args)
+    }, connect(n){return n;}};
+  }
+  mixer.ctx = {currentTime:2,createGain:node,createBiquadFilter:node,createWaveShaper:node};
+  mixer.master = {gain:{value:.34}};
+  mixer.normal = node();
+  mixer.treble = node();
+  mixer.setSpeakerBoost(true);
+  const path = mixer.speaker;
+  mixer.setSpeakerBoost(false);
+  assert.deepEqual(changes.map(c=>c[0]),[0,1,1,0]);
+  assert.deepEqual(changes.map(c=>c[1]),[3.4,3.4,2.08,2.08]);
+  assert.equal(mixer.master.gain.value,.34);
+  mixer.setSpeakerBoost(true);
+  assert.equal(mixer.speaker,path);
 });
 
 test('treble can be dialed down and reset without a volume jump', () => {

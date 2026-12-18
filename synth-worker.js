@@ -1,6 +1,6 @@
 'use strict';
 
-importScripts('synth.js?rev=stillwater-dusk');
+importScripts('synth.js?rev=phone-speaker');
 
 // Workers cannot construct AudioContexts. Render directly into transferable PCM arrays.
 self.onmessage = ({data:sound}) => {

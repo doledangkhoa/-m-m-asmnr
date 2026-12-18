@@ -597,7 +597,10 @@ select,input[type=search],#name,.search {
 .tone span { flex-shrink:0 }
 .tone output { min-width:4ch; text-align:right; font-size:14px; font-variant-numeric:tabular-nums; color:var(--accent) }
 .sleep { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:42px; cursor:pointer }
-#sleep {
+.speaker-row { width:100% }
+#speaker-help { margin:0 0 4px; line-height:1.4 }
+.speaker-row:has(:checked) span, #master-label[data-text="boostedMaster"] { color:var(--accent) }
+.sleep input {
   appearance:none;
   margin:0;
   width:44px;
@@ -607,9 +610,9 @@ select,input[type=search],#name,.search {
   padding:4px;
   cursor:pointer;
 }
-#sleep::before { content:''; display:block; height:16px; width:16px; border-radius:50%; background:var(--muted); transition:transform .22s ease-out }
-#sleep:checked { background:var(--accent) }
-#sleep:checked::before { background:var(--bg); transform:translateX(18px) }
+.sleep input::before { content:''; display:block; height:16px; width:16px; border-radius:50%; background:var(--muted); transition:transform .22s ease-out }
+.sleep input:checked { background:var(--accent) }
+.sleep input:checked::before { background:var(--bg); transform:translateX(18px) }
 #timer-help { margin:0; min-height:3.2em }
 #count { color:var(--accent) }
 .mix-actions { gap:8px 20px; margin:4px 0 10px }

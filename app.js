@@ -165,6 +165,7 @@ function refresh() {
 
 function trackState(state, id) {
   if (id) cards.get(id).card.setAttribute('aria-busy', String(state === 'loading'));
+  if (state === 'interrupted' && mixer.speakerBoost) setSpeakerBoost(false);
   if (state === 'interrupted' && playing && !document.hidden) {
     pause();
     tell('interrupted');
@@ -272,6 +273,25 @@ $('master').oninput = () => {
   mixer.setMaster(Number($('master').value));
 };
 $('master').onchange = () => persist('dem-em-master', Number($('master').value));
+
+// Output choice is temporary. Never restore boost from storage or a saved mix.
+function setSpeakerBoost(enabled) {
+  mixer.setSpeakerBoost(enabled);
+  if ($('speaker')) $('speaker').checked = enabled;
+  const label = $('master-label');
+  if (label) {
+    label.dataset.text = enabled ? 'boostedMaster' : 'master';
+    label.textContent = t(label.dataset.text);
+  }
+}
+$('speaker')?.addEventListener('change', event => setSpeakerBoost(event.target.checked));
+navigator.mediaDevices?.addEventListener?.('devicechange', () => {
+  if (!mixer.speakerBoost) return;
+  setSpeakerBoost(false);
+  tell('speakerReset');
+});
+window.addEventListener('pageshow', () => setSpeakerBoost(false));
+
 $('softness').oninput = () => {
   $('tone-value').textContent = $('softness').value + '%';
   mixer.setSoftness(Number($('softness').value));
@@ -279,6 +299,7 @@ $('softness').oninput = () => {
 $('softness').onchange = () => persist('dem-em-softness', Number($('softness').value));
 
 function pause(clear = false) {
+  if (mixer.speakerBoost) setSpeakerBoost(false);
   session++;
   seconds = remaining();
   endTime = null;

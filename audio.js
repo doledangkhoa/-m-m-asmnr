@@ -40,6 +40,18 @@ const opening = {pages:3, cat:4, swell:0, boat:3, birds:3, metro:1, chimes:4, pe
 const placement = {pages:-.21, pencil:.24, clock:.16, boat:-.16, birds:.14, bamboo:-.18,
   fire:.19, chimes:-.22, cloth:-.14, vinyl:.13, frogs:.2, wind:-.11, window:.15};
 
+// Give quiet signals 12 dB of gain. Round peaks above 0.5 towards 0.9
+// so loud personal files and overlapping tracks still have headroom.
+function speakerCurve() {
+  const curve = new Float32Array(4097);
+  for (let i = 0; i < curve.length; i++) {
+    const x = (i / 2048 - 1) * 4;
+    const excess = Math.abs(x) - .5;
+    curve[i] = excess <= 0 ? x : Math.sign(x) * (.5 + .4 * Math.tanh(excess / .4));
+  }
+  return curve;
+}
+
 class Mixer {
   constructor(onState, onFailure) {
     this.onState = onState;
@@ -47,6 +59,7 @@ class Mixer {
     this.tracks = new Map();
     this.active = false;
     this.softness = 65;
+    this.speakerBoost = false;
   }
 
   setup() {
@@ -63,7 +76,9 @@ class Mixer {
     this.treble.type = 'highshelf';
     this.treble.frequency.value = 1600;
     this.treble.gain.value = -this.softness * .14;
-    this.bus.connect(this.treble).connect(this.master).connect(this.fade);
+    this.normal = ctx.createGain();
+    this.bus.connect(this.treble).connect(this.normal).connect(this.master).connect(this.fade);
+    if (this.speakerBoost) this.setSpeakerBoost(true);
     // Let the platform manage the actual mix as media, including lock-screen controls.
     try {
       if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
@@ -103,6 +118,42 @@ class Mixer {
     if (this.master) this.master.gain.setTargetAtTime(volume / 100, this.ctx.currentTime, .08);
   }
 
+  setSpeakerBoost(enabled) {
+    this.speakerBoost = enabled;
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    if (enabled && !this.speaker) {
+      // Leave the ordinary path untouched. Create the extra nodes on first use.
+      const bass = ctx.createBiquadFilter();
+      bass.type = 'lowshelf';
+      bass.frequency.value = 135;
+      bass.gain.value = -4;
+      const mids = ctx.createBiquadFilter();
+      mids.type = 'peaking';
+      mids.frequency.value = 950;
+      mids.Q.value = .7;
+      mids.gain.value = 3;
+      const boost = ctx.createWaveShaper();
+      boost.curve = speakerCurve();
+      this.speaker = ctx.createGain();
+      this.speaker.gain.value = 0;
+      this.treble.connect(bass).connect(mids).connect(boost).connect(this.speaker).connect(this.master);
+    }
+    if (!this.speaker) return;
+    // Both paths share the master slider and sleep fade. Ease in slowly,
+    // but return to the usual level promptly when the output changes.
+    const now = ctx.currentTime;
+    const end = now + (enabled ? 1.4 : .08);
+    const crossfade = (gain, target) => {
+      const current = gain.value;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(current, now);
+      gain.linearRampToValueAtTime(target, end);
+    };
+    crossfade(this.normal.gain, enabled ? 0 : 1);
+    crossfade(this.speaker.gain, enabled ? 1 : 0);
+  }
+
   setSoftness(value) {
     this.softness = value;
     if (this.treble) this.treble.gain.setTargetAtTime(-value * .14, this.ctx.currentTime, .18);
@@ -128,7 +179,7 @@ class Mixer {
     if (sound.group !== 'music' || typeof Worker === 'undefined') return synthesize(this.ctx, sound);
     let worker;
     try {
-      worker = new Worker('synth-worker.js?rev=stillwater-dusk');
+      worker = new Worker('synth-worker.js?rev=phone-speaker');
       const result = await new Promise((resolve, reject) => {
         signal.addEventListener('abort', () => resolve(null), {once:true});
         worker.onmessage = event => resolve(event.data);

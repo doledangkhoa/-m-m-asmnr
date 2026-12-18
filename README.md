@@ -70,6 +70,10 @@ Use the install button when available or choose **Add to Home Screen** in the br
 
 ## Playback on phones
 
+For a quiet built-in speaker, switch on **Phone speaker boost** above **Soften treble**. The player shows **Volume · Boost** while it is active. Start with the master volume low. The boost fades in, reduces deep bass, lifts the midrange and adds about 12 dB of gain to quiet signals before rounding off peaks. The master slider and sleep fade still control the final output.
+
+Turn boost off before connecting headphones. This is a manual control and does not select an audio device. It resets on pause, page reload or a device change reported by the browser. Some phones do not report these changes. Boost is never saved in a mix.
+
 The mixer requests a playback audio session where supported and exposes play, pause and stop through the Media Session API. The timer schedules its fade on the audio clock and checks the remaining time when you return. A browser or phone can still suspend playback when you switch apps or lock the screen. Test a short session on your own device before relying on background playback.
 
 ## Local development
